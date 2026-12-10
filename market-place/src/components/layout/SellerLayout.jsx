@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import {
   LayoutDashboard,
@@ -18,7 +18,6 @@ import { toast } from 'react-hot-toast';
 
 const SellerLayout = ({ children }) => {
   const location = useLocation();
-  const navigate = useNavigate();
   const { logout, user } = useAuth();
 
   const handleLogout = () => {

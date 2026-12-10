@@ -14,8 +14,7 @@ const RegisterForm = () => {
   });
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
-  const { register, googleLogin } = useAuth();
-  const { FacebookLogin } = useAuth();
+  const { register } = useAuth();
   const navigate = useNavigate();
 
   const handleGoogleLogin = () => {

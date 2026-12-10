@@ -1,1 +1,1 @@
-﻿# Export all from endpoints
+// Export all API endpoint modules.

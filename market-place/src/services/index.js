@@ -1,1 +1,1 @@
-﻿# Export all from services
+// Export application services.

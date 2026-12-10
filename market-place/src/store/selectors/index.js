@@ -1,1 +1,1 @@
-﻿# Export all from selectors
+// Export store selectors.

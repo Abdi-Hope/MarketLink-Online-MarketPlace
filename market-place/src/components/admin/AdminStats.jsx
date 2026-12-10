@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { TrendingUp, ShoppingBag, Users, Package, Clock, CheckCircle } from 'lucide-react';
+import React from 'react';
+import { TrendingUp, ShoppingBag, Users, Package } from 'lucide-react';
 
 const AdminStats = ({ statsData, loading }) => {
   if (loading) {

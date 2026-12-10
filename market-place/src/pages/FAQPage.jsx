@@ -5,6 +5,9 @@ import { Link } from 'react-router-dom';
 const FAQPage = () => {
   const [activeCategory, setActiveCategory] = useState('all');
   const [openItems, setOpenItems] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const faqsPerPage = 5;
 
   const toggleFAQ = (id) => {
     setOpenItems(prev =>
@@ -69,9 +72,15 @@ const FAQPage = () => {
   ];
 
   // Filter FAQs based on active category
-  const filteredFAQs = activeCategory === 'all' 
-    ? allFAQs 
-    : allFAQs.filter(faq => faq.category === activeCategory);
+  const filteredFAQs = allFAQs.filter(faq =>
+    (activeCategory === 'all' || faq.category === activeCategory)
+    && (!searchQuery || `${faq.question} ${faq.answer}`.toLowerCase().includes(searchQuery.toLowerCase()))
+  );
+  const totalPages = Math.max(1, Math.ceil(filteredFAQs.length / faqsPerPage));
+  const paginatedFAQs = filteredFAQs.slice(
+    (currentPage - 1) * faqsPerPage,
+    currentPage * faqsPerPage
+  );
 
   // Popular Questions
   const popularQuestions = [
@@ -98,9 +107,17 @@ const FAQPage = () => {
               <input
                 type="text"
                 placeholder="Search questions..."
+                value={searchQuery}
+                onChange={(event) => {
+                  setSearchQuery(event.target.value);
+                  setCurrentPage(1);
+                }}
                 className="flex-1 max-w-md px-6 py-3 rounded-lg text-gray-800 focus:outline-none focus:ring-2 focus:ring-white"
               />
-              <button className="px-8 py-3 bg-white text-indigo-600 font-semibold rounded-lg hover:bg-indigo-50 transition-colors">
+              <button
+                onClick={() => setCurrentPage(1)}
+                className="px-8 py-3 bg-white text-indigo-600 font-semibold rounded-lg hover:bg-indigo-50 transition-colors"
+              >
                 Search
               </button>
             </div>
@@ -120,7 +137,10 @@ const FAQPage = () => {
                   {categories.map((category) => (
                     <button
                       key={category.id}
-                      onClick={() => setActiveCategory(category.id)}
+                      onClick={() => {
+                        setActiveCategory(category.id);
+                        setCurrentPage(1);
+                      }}
                       className={`w-full flex items-center justify-between p-3 rounded-lg transition-all ${
                         activeCategory === category.id
                           ? 'bg-indigo-50 text-indigo-600 border border-indigo-200'
@@ -149,6 +169,7 @@ const FAQPage = () => {
                       key={item.id}
                       onClick={() => {
                         setActiveCategory(item.category);
+                        setCurrentPage(1);
                         const faqId = allFAQs.find(f => f.question.includes(item.question.split(' ')[0]))?.id;
                         if (faqId) setOpenItems([faqId]);
                       }}
@@ -207,7 +228,7 @@ const FAQPage = () => {
             {/* FAQ List */}
             <div className="space-y-4">
               {filteredFAQs.length > 0 ? (
-                filteredFAQs.map((faq) => (
+                paginatedFAQs.map((faq) => (
                   <div
                     key={faq.id}
                     className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden transition-all hover:shadow-md"
@@ -274,7 +295,10 @@ const FAQPage = () => {
                     Try selecting a different category or searching for specific terms.
                   </p>
                   <button
-                    onClick={() => setActiveCategory('all')}
+                    onClick={() => {
+                      setActiveCategory('all');
+                      setCurrentPage(1);
+                    }}
                     className="px-6 py-3 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 transition-colors"
                   >
                     View All Questions
@@ -287,21 +311,27 @@ const FAQPage = () => {
             {filteredFAQs.length > 0 && (
               <div className="mt-8 flex justify-center">
                 <nav className="flex items-center space-x-2">
-                  <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                  <button
+                    onClick={() => setCurrentPage(page => Math.max(1, page - 1))}
+                    disabled={currentPage === 1}
+                    className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+                  >
                     ← Previous
                   </button>
-                  <button className="px-4 py-2 bg-indigo-600 text-white rounded-lg">1</button>
-                  <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-                    2
-                  </button>
-                  <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-                    3
-                  </button>
-                  <span className="px-2 text-gray-500">...</span>
-                  <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-                    10
-                  </button>
-                  <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                  {Array.from({ length: totalPages }, (_, index) => index + 1).map(page => (
+                    <button
+                      key={page}
+                      onClick={() => setCurrentPage(page)}
+                      className={`px-4 py-2 rounded-lg ${page === currentPage ? 'bg-indigo-600 text-white' : 'border border-gray-300 hover:bg-gray-50 transition-colors'}`}
+                    >
+                      {page}
+                    </button>
+                  ))}
+                  <button
+                    onClick={() => setCurrentPage(page => Math.min(totalPages, page + 1))}
+                    disabled={currentPage === totalPages}
+                    className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+                  >
                     Next →
                   </button>
                 </nav>

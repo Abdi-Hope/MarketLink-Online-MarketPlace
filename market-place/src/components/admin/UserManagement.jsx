@@ -31,7 +31,7 @@ const UserManagement = () => {
       await authService.updateUserRole(userId, newRole);
       toast.success(`User promoted to ${newRole}`);
       fetchUsers();
-    } catch (err) {
+    } catch {
       toast.error('Failed to update user permissions');
     }
   };
@@ -42,7 +42,7 @@ const UserManagement = () => {
       await authService.deleteUser(userId);
       toast.success('User account removed from platform');
       fetchUsers();
-    } catch (err) {
+    } catch {
       toast.error('Failed to delete user account');
     }
   };

@@ -72,7 +72,7 @@ const AddCategoryModal = ({ isOpen, onClose, onCategoryAdded, categoryToEdit }) 
             const result = await productService.uploadImage(formData);
             setImageUrl(`http://localhost:5000${result.image}`);
             toast.success('Image uploaded successfully');
-        } catch (err) {
+        } catch {
             setError('Failed to upload image');
             toast.error('Failed to upload image');
         } finally {

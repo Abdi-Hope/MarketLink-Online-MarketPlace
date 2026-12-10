@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { useSearchParams, useNavigate, Link } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import { CheckCircle, XCircle, Loader2, ArrowRight } from 'lucide-react';
 import authService from '../services/authService';
 
 const VerifyEmailPage = () => {
     const [searchParams] = useSearchParams();
     const token = searchParams.get('token');
-    const navigate = useNavigate();
 
     const [status, setStatus] = useState('loading'); // loading, success, error
     const [message, setMessage] = useState('Verifying your email...');
@@ -26,7 +25,7 @@ const VerifyEmailPage = () => {
                     setStatus('error');
                     setMessage(result.message);
                 }
-            } catch (error) {
+            } catch {
                 setStatus('error');
                 setMessage('An unexpected error occurred during verification.');
             }

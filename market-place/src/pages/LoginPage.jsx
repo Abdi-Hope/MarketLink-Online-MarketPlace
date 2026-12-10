@@ -4,7 +4,6 @@ import { useAuth } from '../context/useAuth';
 import { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { GoogleOAuthProvider, useGoogleLogin } from '@react-oauth/google';
-import FacebookLogin from 'react-facebook-login/dist/facebook-login-render-props';
 import axios from 'axios';
 
 const LoginPageContent = () => {
@@ -16,7 +15,7 @@ const LoginPageContent = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, googleLogin, facebookLogin } = useAuth();
+  const { login, googleLogin } = useAuth();
 
   // Get the page they wanted to go to before login
   const from = location.state?.from?.pathname || '/dashboard';
@@ -42,22 +41,6 @@ const LoginPageContent = () => {
     }
   }, [location, navigate]);
 
-  const handleMockLogin = (provider) => {
-    setLoading(true);
-    const loadingToast = toast.loading(`Connecting to ${provider.charAt(0).toUpperCase() + provider.slice(1)}...`);
-
-    // Simulate API call
-    setTimeout(() => {
-      toast.dismiss(loadingToast);
-      toast.success(`Welcome back! Successfully logged in with ${provider.charAt(0).toUpperCase() + provider.slice(1)}.`);
-
-      // We can't really log them in without a user object, but we can simulate redirection
-      // In a real mock scenarios, you might want to set a dummy user in context
-      navigate(from, { replace: true });
-      setLoading(false);
-    }, 1500);
-  };
-
   // Helper function to determine where the user should go based on their role
   const getRedirectPath = (userRole) => {
     // If they were trying to reach a specific page (e.g. checkout), let them go there
@@ -73,39 +56,6 @@ const LoginPageContent = () => {
       case 'buyer':
       default:
         return '/dashboard';
-    }
-  };
-
-  const handleFacebookResponse = async (response) => {
-    if (response.accessToken) {
-      setLoading(true);
-      const loadingToast = toast.loading('Authenticating with Facebook...');
-
-      try {
-        const result = await facebookLogin({
-          email: response.email,
-          name: response.name,
-          facebookId: response.userID,
-          avatar: response.picture?.data?.url || '',
-          role: 'buyer' // Default role for social login
-        });
-
-        toast.dismiss(loadingToast);
-
-        if (result.success) {
-          toast.success(`Welcome back, ${result.name}!`);
-          navigate(getRedirectPath(result.role), { replace: true });
-        } else {
-          setError(result.message || 'Facebook login failed');
-          toast.error(result.message || 'Facebook login failed');
-        }
-      } catch (err) {
-        toast.dismiss(loadingToast);
-        setError('An error occurred during Facebook login');
-        console.error('Facebook login error:', err);
-      } finally {
-        setLoading(false);
-      }
     }
   };
 
@@ -319,24 +269,17 @@ const LoginPageContent = () => {
                 <span>Google</span>
               </button>
 
-              <FacebookLogin
-                appId={import.meta.env.VITE_FACEBOOK_APP_ID}
-                autoLoad={false}
-                fields="name,email,picture"
-                callback={handleFacebookResponse}
-                render={renderProps => (
-                  <button
-                    onClick={renderProps.onClick}
-                    disabled={loading}
-                    className="flex items-center justify-center gap-2 px-4 py-3 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 font-medium text-gray-700"
-                  >
-                    <svg className="w-5 h-5 text-[#1877F2]" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                    </svg>
-                    <span>Facebook</span>
-                  </button>
-                )}
-              />
+              <button
+                type="button"
+                onClick={() => navigate('/auth/facebook')}
+                disabled={loading}
+                className="flex items-center justify-center gap-2 px-4 py-3 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 font-medium text-gray-700"
+              >
+                <svg className="w-5 h-5 text-[#1877F2]" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                </svg>
+                <span>Facebook</span>
+              </button>
             </div>
           </div>
 

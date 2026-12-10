@@ -178,6 +178,8 @@ const normalizeProduct = (product) => {
     const mainImage = normalizeImageUrl(product.image_url || product.image);
     return {
         ...product,
+        price: Number(product.price) || 0,
+        stock: Number(product.stock) || 0,
         image: mainImage,
         images: Array.isArray(product.image_url)
             ? product.image_url.map(url => normalizeImageUrl(url))

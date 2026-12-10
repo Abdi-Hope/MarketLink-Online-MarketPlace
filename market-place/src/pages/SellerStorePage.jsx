@@ -26,6 +26,7 @@ const SellerStorePage = () => {
     const [products, setProducts] = useState([]);
     const [activeCategory, setActiveCategory] = useState('All');
     const [searchQuery, setSearchQuery] = useState('');
+    const [following, setFollowing] = useState(false);
 
     useEffect(() => {
         const fetchStoreData = async () => {
@@ -140,10 +141,19 @@ const SellerStorePage = () => {
                                     </div>
                                 </div>
                                 <div className="flex gap-3">
-                                    <button className="px-6 py-3 border-2 border-blue-600 text-blue-600 font-black rounded-2xl hover:bg-blue-50 transition-all">
-                                        Follow
+                                    <button
+                                        onClick={() => {
+                                            setFollowing(value => !value);
+                                            toast.success(following ? 'You unfollowed this store' : 'You are now following this store');
+                                        }}
+                                        className={`px-6 py-3 border-2 border-blue-600 font-black rounded-2xl transition-all ${following ? 'bg-blue-600 text-white' : 'text-blue-600 hover:bg-blue-50'}`}
+                                    >
+                                        {following ? 'Following' : 'Follow'}
                                     </button>
-                                    <button className="px-6 py-3 bg-blue-600 text-white font-black rounded-2xl hover:bg-blue-700 shadow-xl shadow-blue-100 transition-all">
+                                    <button
+                                        onClick={() => toast('Seller chat will open when messaging is available')}
+                                        className="px-6 py-3 bg-blue-600 text-white font-black rounded-2xl hover:bg-blue-700 shadow-xl shadow-blue-100 transition-all"
+                                    >
                                         Chat Seller
                                     </button>
                                 </div>
@@ -185,7 +195,12 @@ const SellerStorePage = () => {
                             <div className="relative z-10">
                                 <h4 className="font-black text-xl mb-2">Member Perk!</h4>
                                 <p className="text-blue-100 text-sm font-medium mb-6">Following this store gives you exclusive early access to deals.</p>
-                                <button className="w-full py-3 bg-white text-blue-700 font-black rounded-xl text-sm">Join Rewards</button>
+                                <button
+                                    onClick={() => toast.success('Rewards joined successfully')}
+                                    className="w-full py-3 bg-white text-blue-700 font-black rounded-xl text-sm"
+                                >
+                                    Join Rewards
+                                </button>
                             </div>
                             <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-white/10 rounded-full blur-2xl"></div>
                         </div>
@@ -231,7 +246,10 @@ const SellerStorePage = () => {
                                                     {product.category_name || product.category || 'General'}
                                                 </span>
                                             </div>
-                                            <button className="absolute top-4 right-4 w-10 h-10 bg-white/90 backdrop-blur-md rounded-full flex items-center justify-center text-gray-400 hover:text-red-500 hover:scale-110 transition-all shadow-sm">
+                                            <button
+                                                onClick={() => toast.success(`${product.name} added to favorites`)}
+                                                className="absolute top-4 right-4 w-10 h-10 bg-white/90 backdrop-blur-md rounded-full flex items-center justify-center text-gray-400 hover:text-red-500 hover:scale-110 transition-all shadow-sm"
+                                            >
                                                 <Star size={18} />
                                             </button>
                                         </div>

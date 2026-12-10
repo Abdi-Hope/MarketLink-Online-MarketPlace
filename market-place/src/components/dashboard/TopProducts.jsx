@@ -33,17 +33,17 @@ const ProductRow = ({ product, index, isSelected, onClick, topProductSales }) =>
     }
   };
 
-  const handleProductClick = (productId) => {
-    navigate(`/product/${productId}`);
+  const handleProductClick = () => {
+    navigate('/products');
   };
 
-  const handleViewAnalytics = (productId) => {
-    navigate(`/analytics/products/${productId}`);
+  const handleViewAnalytics = () => {
+    navigate('/dashboard/analytics');
   };
 
-  const handleProductNameClick = (e, productId) => {
+  const handleProductNameClick = (e) => {
     e.stopPropagation();
-    handleProductClick(productId);
+    handleProductClick();
   };
 
   // Calculate progress percentage safely
@@ -86,7 +86,7 @@ const ProductRow = ({ product, index, isSelected, onClick, topProductSales }) =>
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
             <div>
               <button
-                onClick={(e) => handleProductNameClick(e, product.id)}
+                onClick={handleProductNameClick}
                 className="text-lg font-semibold text-gray-800 hover:text-blue-600 truncate text-left bg-transparent border-none p-0 cursor-pointer"
               >
                 {product.name}
@@ -156,7 +156,7 @@ const ProductRow = ({ product, index, isSelected, onClick, topProductSales }) =>
           <button
             onClick={(e) => {
               e.stopPropagation();
-              handleProductClick(product.id);
+              handleProductClick();
             }}
             className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
             title="View Product"
@@ -167,7 +167,7 @@ const ProductRow = ({ product, index, isSelected, onClick, topProductSales }) =>
           <button
             onClick={(e) => {
               e.stopPropagation();
-              handleViewAnalytics(product.id);
+              handleViewAnalytics();
             }}
             className="p-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
             title="View Analytics"
@@ -176,7 +176,10 @@ const ProductRow = ({ product, index, isSelected, onClick, topProductSales }) =>
             <TrendingUp size={18} />
           </button>
           <button
-            onClick={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleViewAnalytics();
+            }}
             className="p-2 text-gray-600 hover:bg-gray-50 rounded-lg transition-colors"
             title="More Options"
             aria-label={`More options for ${product.name}`}
@@ -350,6 +353,30 @@ const TopProducts = () => {
     }
   };
 
+  const handleExport = () => {
+    const headers = ['Name', 'Category', 'Sales', 'Revenue', 'Rating', 'Reviews', 'Stock', 'Growth', 'Price'];
+    const rows = sortedProducts.map((product) => [
+      product.name,
+      product.category,
+      product.sales,
+      product.revenue,
+      product.rating,
+      product.reviews,
+      product.stock,
+      product.growth,
+      product.price
+    ]);
+    const csv = [headers, ...rows]
+      .map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'top-products.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="bg-white rounded-xl shadow-lg overflow-hidden">
       {/* Header */}
@@ -401,7 +428,7 @@ const TopProducts = () => {
             </div>
 
             {/* Export Button */}
-            <button className="flex items-center px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors">
+            <button onClick={handleExport} className="flex items-center px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors">
               <Download size={18} className="mr-2" />
               Export
             </button>
@@ -441,7 +468,7 @@ const TopProducts = () => {
               View All Products
             </button>
             <button 
-              onClick={() => navigate('/analytics/products')}
+              onClick={() => navigate('/dashboard/analytics')}
               className="px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-lg hover:opacity-90 font-medium transition-opacity"
             >
               Detailed Analysis

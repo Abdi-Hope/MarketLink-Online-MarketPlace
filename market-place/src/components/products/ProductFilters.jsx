@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 
-const ProductFilters = ({ onFilterChange, categories = [] }) => {
+const ProductFilters = ({ onFilterChange = () => {}, categories = [] }) => {
   const [filters, setFilters] = useState({
     category: 'all',
     minPrice: '',
@@ -136,12 +136,6 @@ const ProductFilters = ({ onFilterChange, categories = [] }) => {
 ProductFilters.propTypes = {
   onFilterChange: PropTypes.func,
   categories: PropTypes.arrayOf(PropTypes.string)
-};
-
-// Default props
-ProductFilters.defaultProps = {
-  onFilterChange: () => {},
-  categories: []
 };
 
 export default ProductFilters;

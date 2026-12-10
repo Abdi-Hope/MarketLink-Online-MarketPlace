@@ -7,7 +7,7 @@ import productService from '../services/productService';
 import { toast } from 'react-hot-toast';
 
 const ProductDetailPage = () => {
-  const { productId } = useParams();
+  const { id: productId } = useParams();
   const navigate = useNavigate();
   const { addToCart, cartItems } = useCart();
 
@@ -53,7 +53,7 @@ const ProductDetailPage = () => {
       id: product.id,
       name: product.name,
       price: product.price,
-      image: product.images[0],
+      image: product.images?.[0] || product.image || product.image_url,
       quantity: quantity
     });
 
@@ -235,7 +235,7 @@ const ProductDetailPage = () => {
 
             {/* Thumbnail Images */}
             <div className="flex space-x-3">
-              {product.images.map((img, imgIndex) => (
+              {(product.images || [product.image || product.image_url]).filter(Boolean).map((img, imgIndex) => (
                 <button
                   key={getImageKey(imgIndex)}
                   onClick={() => setSelectedImage(imgIndex)}

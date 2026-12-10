@@ -1,5 +1,5 @@
 ﻿import React from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   Home,
   ShoppingBag,
@@ -12,11 +12,9 @@ import {
 import PropTypes from 'prop-types';
 import { useAuth } from '../../context/useAuth';
 import UserPanel from '../dashboard/UserPanel';
-import { toast } from 'react-hot-toast';
 
 const DashboardLayout = ({ children }) => {
   const location = useLocation();
-  const navigate = useNavigate();
   const { user, logout } = useAuth();
 
   const isActive = (path) => {

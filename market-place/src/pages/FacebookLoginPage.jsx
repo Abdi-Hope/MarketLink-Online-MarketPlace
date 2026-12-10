@@ -1,14 +1,9 @@
 import React from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 
 const FacebookLoginPage = () => {
   const navigate = useNavigate();
-  const location = useLocation();
-
-  const queryParams = new URLSearchParams(location.search);
-  const role = queryParams.get('role') || 'buyer';
-
   const handleDisabledLogin = () => {
     toast.error('Facebook login is currently unavailable.');
   };

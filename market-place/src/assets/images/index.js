@@ -1,1 +1,1 @@
-﻿# Export all from images
+// Export image assets.

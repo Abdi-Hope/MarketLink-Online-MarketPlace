@@ -719,7 +719,7 @@ const ProfilePage = () => {
                           } else {
                             setMessage({ type: 'error', text: result.message });
                           }
-                        } catch (err) {
+                        } catch {
                           setMessage({ type: 'error', text: 'Failed to upgrade account' });
                         } finally {
                           setLoading(false);

@@ -436,8 +436,4 @@ CategoryGrid.propTypes = {
   )
 };
 
-CategoryGrid.defaultProps = {
-  categories: []
-};
-
 export default CategoryGrid;

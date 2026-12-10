@@ -1,1 +1,1 @@
-﻿# Export all from slices
+// Export store slices.

@@ -26,7 +26,7 @@ const SellerProfile = () => {
         await updateProfile(profileData);
       }
       toast.success("Profile updated successfully!");
-    } catch (error) {
+    } catch {
       toast.error("Failed to update profile");
     } finally {
       setLoading(false);

@@ -1,6 +1,7 @@
 // src/pages/CategoriesPage.jsx
 import React, { useEffect, useState } from 'react';
 import CategoryGrid from '../components/home/CategoryGrid';
+import productService from '../services/productService';
 // Helmet import removed – SEO handled elsewhere or package can be added later
 
 /**
@@ -15,20 +16,9 @@ const CategoriesPage = () => {
     useEffect(() => {
         // Attempt to fetch categories from the API. The endpoint is a placeholder –
         // replace with the real one when the backend is ready.
-        fetch('/api/categories')
-            .then((res) => {
-                if (!res.ok) throw new Error('Network response was not ok');
-                return res.json();
-            })
-            .then((data) => {
-                setCategories(data);
-                setLoading(false);
-            })
-            .catch(() => {
-                // If the API call fails, we simply keep the grid empty – CategoryGrid
-                // will render its built‑in default categories.
-                setLoading(false);
-            });
+        productService.getCategories()
+            .then((data) => setCategories(data))
+            .finally(() => setLoading(false));
     }, []);
 
     return (

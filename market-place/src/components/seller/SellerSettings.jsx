@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
-import { useAuth } from '../../context/useAuth';
 import { toast } from 'react-hot-toast';
 import { Lock, Bell, Shield, Eye, EyeOff } from 'lucide-react';
 
 const SellerSettings = () => {
-    const { user } = useAuth();
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
     const [passwords, setPasswords] = useState({

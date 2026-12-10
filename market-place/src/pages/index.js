@@ -1,1 +1,1 @@
-﻿# Export all from pages
+// Export page modules.

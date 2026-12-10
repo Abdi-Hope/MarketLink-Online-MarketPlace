@@ -1,6 +1,6 @@
 // src/components/products/ProductCard.jsx
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import { ShoppingCart, Heart, Eye, Check } from 'lucide-react';
 import { useCart } from '../../context/useCart';
@@ -10,6 +10,7 @@ const ProductCard = ({ product }) => {
   const [isAdding, setIsAdding] = useState(false);
   const [showAddedMessage, setShowAddedMessage] = useState(false);
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const navigate = useNavigate();
 
   // Check if product is already in cart
   const isInCart = cartItems.some(item => item.id === product.id);
@@ -50,14 +51,13 @@ const ProductCard = ({ product }) => {
   const handleQuickView = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    console.log('Quick view:', product.id);
+    navigate(`/product/${product.id}`);
   };
 
   const handleWishlist = (e) => {
     e.preventDefault();
     e.stopPropagation();
     setIsWishlisted(!isWishlisted);
-    console.log('Wishlist toggle:', product.id);
   };
 
   const getButtonClass = () => {

@@ -59,6 +59,8 @@ import CookiesPage from '../pages/CookiesPage';
 import PaymentMethodsPage from '../pages/PaymentMethodsPage';
 import UnauthorizedPage from '../pages/UnauthorizedPage';
 import PriceMatchPage from '../pages/PriceMatchPage';
+import ForgotPassword from '../components/auth/ForgotPassword';
+import ResetPassword from '../components/auth/ResetPassword';
 
 const AppRoutes = () => {
   const { loading } = useAuth();
@@ -86,6 +88,8 @@ const AppRoutes = () => {
         <Route path="/deals" element={<DealsPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/auth/google" element={<GoogleLoginPage />} />
         <Route path="/auth/facebook" element={<FacebookLoginPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />

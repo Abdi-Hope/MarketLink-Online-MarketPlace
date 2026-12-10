@@ -20,14 +20,9 @@ import {
 } from 'lucide-react';
 
 const DashboardPage = () => {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('overview');
-
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
 
   const handleSearch = (query) => {
     console.log('Searching for:', query);

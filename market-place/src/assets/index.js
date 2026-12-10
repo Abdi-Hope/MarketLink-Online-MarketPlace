@@ -1,1 +1,1 @@
-﻿# Export all from assets
+// Export asset modules.

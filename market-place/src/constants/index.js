@@ -1,1 +1,1 @@
-﻿# Export all from constants
+// Export application constants.

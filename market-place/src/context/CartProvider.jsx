@@ -16,8 +16,6 @@ const CartProvider = ({ children }) => {
   });
 
   const [isInitialized, setIsInitialized] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
   const [savedItems, setSavedItems] = useState([]);
 
   // Mark as initialized after mount (no setState in this effect)
@@ -145,8 +143,6 @@ const CartProvider = ({ children }) => {
     getCartTotals,
     isInCart,
     isInitialized,
-    loading,
-    error,
     savedItems,
     saveForLater,
     moveToCart
@@ -161,9 +157,8 @@ const CartProvider = ({ children }) => {
     getCartTotals,
     isInCart,
     isInitialized,
-    loading,
-    error,
     savedItems,
+    removeItem,
     saveForLater,
     moveToCart
   ]);

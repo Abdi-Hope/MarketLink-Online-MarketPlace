@@ -1,1 +1,1 @@
-﻿# Export all from lib
+// Export library utilities.

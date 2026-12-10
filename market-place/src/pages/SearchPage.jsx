@@ -1,5 +1,5 @@
 // src/pages/SearchPage.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Search, SlidersHorizontal, X, DollarSign, Star } from 'lucide-react';
 import ProductGrid from '../components/products/ProductGrid';
@@ -39,15 +39,7 @@ const SearchPage = () => {
     fetchCategories();
   }, []);
 
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const query = params.get('q') || '';
-    setSearchQuery(query);
-
-    fetchSearchResults(query);
-  }, [location.search, filters]);
-
-  const fetchSearchResults = async (query) => {
+  const fetchSearchResults = useCallback(async (query) => {
     setLoading(true);
     try {
       const params = {
@@ -66,7 +58,14 @@ const SearchPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const query = params.get('q') || '';
+    setSearchQuery(query);
+    fetchSearchResults(query);
+  }, [location.search, fetchSearchResults]);
 
   const handleSearch = (e) => {
     e.preventDefault();

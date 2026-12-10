@@ -1,7 +1,30 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-hot-toast';
+import { useCart } from '../../context/useCart';
+import { useAuth } from '../../context/useAuth';
 
 const ProductDetails = ({ product }) => {
+  const navigate = useNavigate();
+  const { addToCart } = useCart();
+  const { isAuthenticated } = useAuth();
+
+  const handleAddToCart = async () => {
+    if (!isAuthenticated) {
+      toast.error('Please login to add items to cart');
+      navigate('/login');
+      return;
+    }
+    await addToCart({ ...product, quantity: 1 });
+    toast.success(`${product.name} added to cart`);
+  };
+
+  const handleBuyNow = async () => {
+    await handleAddToCart();
+    if (isAuthenticated) navigate('/checkout');
+  };
+
   // Handle missing product
   if (!product) {
     return (
@@ -72,10 +95,18 @@ const ProductDetails = ({ product }) => {
             </div>
 
             <div className="flex space-x-4">
-              <button className="flex-1 bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition-colors">
+              <button
+                onClick={handleAddToCart}
+                disabled={product.stock <= 0}
+                className="flex-1 bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-50"
+              >
                 Add to Cart
               </button>
-              <button className="flex-1 border border-blue-600 text-blue-600 py-3 px-6 rounded-lg font-medium hover:bg-blue-50 transition-colors">
+              <button
+                onClick={handleBuyNow}
+                disabled={product.stock <= 0}
+                className="flex-1 border border-blue-600 text-blue-600 py-3 px-6 rounded-lg font-medium hover:bg-blue-50 transition-colors disabled:opacity-50"
+              >
                 Buy Now
               </button>
             </div>

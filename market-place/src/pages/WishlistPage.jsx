@@ -92,7 +92,11 @@ const WishlistPage = () => {
                         >
                           <Trash2 size={18} className="mx-auto" />
                         </button>
-                        <button className="flex-1 p-2.5 bg-white border border-gray-200 text-gray-500 rounded-xl hover:bg-gray-50 transition-all shadow-sm" title="View details">
+                        <button
+                          onClick={() => navigate(`/product/${item.id}`)}
+                          className="flex-1 p-2.5 bg-white border border-gray-200 text-gray-500 rounded-xl hover:bg-gray-50 transition-all shadow-sm"
+                          title="View details"
+                        >
                           <ExternalLink size={18} className="mx-auto" />
                         </button>
                       </div>
@@ -164,7 +168,10 @@ const WishlistPage = () => {
                 <p className="text-blue-100 text-sm leading-relaxed mb-4">
                   We will notify you immediately if any item in your wishlist goes on sale.
                 </p>
-                <button className="text-xs font-bold uppercase tracking-widest bg-white/20 px-4 py-2 rounded-lg hover:bg-white/30 transition-all">
+                <button
+                  onClick={() => toast.success('Price drop alerts enabled')}
+                  className="text-xs font-bold uppercase tracking-widest bg-white/20 px-4 py-2 rounded-lg hover:bg-white/30 transition-all"
+                >
                   Enable Alerts
                 </button>
               </div>

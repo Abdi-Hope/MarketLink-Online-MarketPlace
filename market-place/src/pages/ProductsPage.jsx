@@ -1,5 +1,5 @@
 ﻿// src/pages/ProductsPage.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import ProductGrid from '../components/products/ProductGrid';
 import ProductFilters from '../components/products/ProductFilters';
 import productService from '../services/productService';
@@ -15,6 +15,8 @@ const ProductsPage = () => {
 
   const [allProducts, setAllProducts] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const productsPerPage = 12;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -37,11 +39,7 @@ const ProductsPage = () => {
     fetchProducts();
   }, []);
 
-  useEffect(() => {
-    applyFilters(filters);
-  }, [filters, allProducts]);
-
-  const applyFilters = (newFilters) => {
+  const applyFilters = useCallback((newFilters) => {
     let result = [...allProducts];
 
     // Filter by category
@@ -71,11 +69,33 @@ const ProductsPage = () => {
     }
 
     setFilteredProducts(result);
-  };
+  }, [allProducts]);
+
+  useEffect(() => {
+    applyFilters(filters);
+  }, [applyFilters, filters]);
 
   const handleFilterChange = (newFilters) => {
     setFilters(newFilters);
+    setCurrentPage(1);
   };
+
+  const resetFilters = () => {
+    setFilters({
+      category: 'all',
+      minPrice: 0,
+      maxPrice: 5000,
+      sortBy: 'featured',
+      inStock: false
+    });
+    setCurrentPage(1);
+  };
+
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / productsPerPage));
+  const paginatedProducts = filteredProducts.slice(
+    (currentPage - 1) * productsPerPage,
+    currentPage * productsPerPage
+  );
 
   if (loading) {
     return (
@@ -123,13 +143,7 @@ const ProductsPage = () => {
               <div className="flex justify-between items-center mb-6">
                 <h2 className="text-xl font-bold text-gray-800">Filters</h2>
                 <button
-                  onClick={() => setFilters({
-                    category: 'all',
-                    minPrice: 0,
-                    maxPrice: 5000,
-                    sortBy: 'featured',
-                    inStock: false
-                  })}
+                  onClick={resetFilters}
                   className="text-sm text-blue-600 hover:text-blue-800"
                 >
                   Clear All
@@ -181,7 +195,7 @@ const ProductsPage = () => {
 
             {/* Products Grid */}
             {filteredProducts.length > 0 ? (
-              <ProductGrid products={filteredProducts} />
+              <ProductGrid products={paginatedProducts} layout="grid" />
             ) : (
               <div className="bg-white rounded-xl shadow-lg p-12 text-center">
                 <div className="text-gray-400 mb-4">
@@ -192,13 +206,7 @@ const ProductsPage = () => {
                 <h3 className="text-xl font-semibold text-gray-700 mb-2">No products found</h3>
                 <p className="text-gray-500 mb-6">Try adjusting your filters to find what you're looking for.</p>
                 <button
-                  onClick={() => setFilters({
-                    category: 'all',
-                    minPrice: 0,
-                    maxPrice: 5000,
-                    sortBy: 'featured',
-                    inStock: false
-                  })}
+                  onClick={resetFilters}
                   className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
                   Reset Filters
@@ -210,15 +218,31 @@ const ProductsPage = () => {
             {filteredProducts.length > 0 && (
               <div className="mt-12 flex justify-center">
                 <nav className="flex items-center space-x-2">
-                  <button className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                  <button
+                    onClick={() => setCurrentPage(page => Math.max(1, page - 1))}
+                    disabled={currentPage === 1}
+                    className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
                     Previous
                   </button>
-                  <button className="px-3 py-2 bg-blue-600 text-white rounded-lg">1</button>
-                  <button className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">2</button>
-                  <button className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">3</button>
-                  <span className="px-2">...</span>
-                  <button className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">10</button>
-                  <button className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                  {Array.from({ length: totalPages }, (_, index) => index + 1)
+                    .filter(page => page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1)
+                    .map((page, index, pages) => (
+                      <React.Fragment key={page}>
+                        {index > 0 && page - pages[index - 1] > 1 && <span className="px-2">...</span>}
+                        <button
+                          onClick={() => setCurrentPage(page)}
+                          className={`px-3 py-2 rounded-lg ${page === currentPage ? 'bg-blue-600 text-white' : 'border border-gray-300 hover:bg-gray-50'}`}
+                        >
+                          {page}
+                        </button>
+                      </React.Fragment>
+                    ))}
+                  <button
+                    onClick={() => setCurrentPage(page => Math.min(totalPages, page + 1))}
+                    disabled={currentPage === totalPages}
+                    className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
                     Next
                   </button>
                 </nav>

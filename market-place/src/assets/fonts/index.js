@@ -1,1 +1,1 @@
-﻿# Export all from fonts
+// Export font assets.

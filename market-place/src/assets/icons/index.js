@@ -1,1 +1,1 @@
-﻿# Export all from icons
+// Export icon assets.

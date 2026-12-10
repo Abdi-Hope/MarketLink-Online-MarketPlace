@@ -33,7 +33,7 @@ const SellerDashboardPage = () => {
   }, []);
 
   const handleAddProduct = () => {
-    navigate('/seller/add-product');
+    navigate('/seller/products');
   };
 
   const getStockBadgeClass = (stock) => {

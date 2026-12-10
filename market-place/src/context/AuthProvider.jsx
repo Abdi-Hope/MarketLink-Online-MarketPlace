@@ -35,7 +35,7 @@ export const AuthProvider = ({ children }) => {
       const result = await authService.login(email, password);
 
       if (result.success) {
-        const { token, success, message, ...userData } = result;
+        const { token, ...userData } = result;
         localStorage.setItem('marketplace_token', token);
         localStorage.setItem('marketplace_user', JSON.stringify(userData));
         setUser(userData);
@@ -72,7 +72,7 @@ export const AuthProvider = ({ children }) => {
     try {
       const result = await authService.googleLogin(data);
       if (result.success) {
-        const { token, success, message, ...userData } = result;
+        const { token, ...userData } = result;
         localStorage.setItem('marketplace_token', token);
         localStorage.setItem('marketplace_user', JSON.stringify(userData));
         setUser(userData);
@@ -90,7 +90,7 @@ export const AuthProvider = ({ children }) => {
     try {
       const result = await authService.facebookLogin(data);
       if (result.success) {
-        const { token, success, message, ...userData } = result;
+        const { token, ...userData } = result;
         localStorage.setItem('marketplace_token', token);
         localStorage.setItem('marketplace_user', JSON.stringify(userData));
         setUser(userData);

@@ -1,13 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Eye, ChevronDown, Filter, Package } from 'lucide-react';
+import { Eye } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import orderService from '../../services/orderService';
-import { toast } from 'react-hot-toast';
 
 const RecentOrders = () => {
   const navigate = useNavigate();
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [expandedOrder, setExpandedOrder] = useState(null);
+  const [statusFilter] = useState('all');
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 

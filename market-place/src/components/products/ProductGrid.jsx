@@ -82,10 +82,4 @@ ProductGrid.propTypes = {
   layout: PropTypes.oneOf(['scroll', 'grid']),
 };
 
-ProductGrid.defaultProps = {
-  products: featuredProducts,
-  title: "Featured Products",
-  layout: "scroll",
-};
-
 export default ProductGrid;
