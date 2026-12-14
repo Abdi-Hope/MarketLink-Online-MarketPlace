@@ -1,336 +1,415 @@
-﻿import React, { useState } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/useAuth';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
-
-// Import components
-import DashboardHeader from '../components/dashboard/DashboardHeader';
-import UserPanel from '../components/dashboard/UserPanel';
-import WelcomeBanner from '../components/dashboard/WelcomeBanner';
-import StatsGrid from '../components/dashboard/StatsGrid';
-import DashboardStats from '../components/dashboard/DashboardStats';
-import RecentOrders from '../components/dashboard/RecentOrders';
-import SalesChart from '../components/dashboard/SalesChart';
-import TopProducts from '../components/dashboard/TopProducts';
-
-// Icons for cards
-import {
-  User, Settings, ShoppingBag, Heart, Package,
-  Users, BarChart, Activity, ChevronRight
+import { 
+  User, 
+  Settings, 
+  ShoppingBag, 
+  Heart, 
+  Search,
+  Bell,
+  Filter,
+  Download,
+  ChevronRight,
+  Plus,
+  ArrowUpRight
 } from 'lucide-react';
+import orderService from '../services/orderService';
+import productService from '../services/productService';
+import LoadingSpinner from '../components/common/LoadingSpinner';
 
 const DashboardPage = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('overview');
+  const [stats, setStats] = useState(null);
+  const [orders, setOrders] = useState([]);
+  const [wishlist, setWishlist] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const handleSearch = (query) => {
-    console.log('Searching for:', query);
-    toast.success(`Search results for "${query}"`);
-  };
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      try {
+        setLoading(true);
+        // Mocking some data for the UI as per the image
+        setStats({
+          totalOrders: 12,
+          ordersTrend: 8,
+          wishlistCount: 24,
+          wishlistTrend: 12,
+          profileProgress: 100,
+          settingsProgress: 75
+        });
+        
+        // Fetch actual orders if possible
+        try {
+          const ordersData = await orderService.getMyOrders();
+          setOrders(ordersData.slice(0, 5));
+        } catch (err) {
+          console.error('Error fetching orders:', err);
+        }
 
-  const handleExport = () => {
-    toast.loading('Preparing export...', { duration: 1500 });
-    setTimeout(() => {
-      toast.success('Data exported successfully!');
-    }, 1500);
-  };
+        // Mock wishlist items for "Saved Top Products"
+        setWishlist([
+          { id: 1, name: 'Premium Wireless Headphones', price: 199.99, rating: 4.8, status: 'Active', image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=100' },
+          { id: 2, name: 'Smart Watch Series X', price: 199.50, rating: 4.5, status: 'Active', image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=100' },
+          { id: 3, name: 'Organic Cotton T-Shirt', price: 19.99, rating: 4.2, status: 'In Stock', image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=100' },
+          { id: 4, name: 'Leather Crossbody Bag', price: 59.00, rating: 4.7, status: 'Limited', image: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=100' },
+        ]);
 
-  const handleFilter = () => {
-    toast.success('Filter options opened');
-  };
+      } catch (error) {
+        console.error('Error fetching dashboard data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchDashboardData();
+  }, []);
 
-  // Dashboard cards based on user role
-  const getDashboardCards = () => {
-    const commonCards = [
-      {
-        id: 'profile',
-        icon: User,
-        title: 'Profile',
-        description: 'View and edit your profile',
-        bgColor: 'bg-gradient-to-br from-blue-50 via-blue-100 to-blue-50',
-        borderColor: 'border-blue-200/50',
-        textColor: 'text-blue-600',
-        iconBgColor: 'bg-blue-100/80',
-        value: user?.name ? 'Active' : 'Setup',
-        change: 0,
-        progress: user?.avatar ? 100 : 60,
-        trend: 'stable'
-      },
-      {
-        id: 'settings',
-        icon: Settings,
-        title: 'Settings',
-        description: 'Account settings',
-        bgColor: 'bg-gradient-to-br from-gray-50 via-gray-100 to-gray-50',
-        borderColor: 'border-gray-200/50',
-        textColor: 'text-gray-600',
-        iconBgColor: 'bg-gray-100/80',
-        value: 'Updated',
-        change: 0,
-        progress: 75,
-        trend: 'stable'
-      },
-    ];
-
-    if (user?.role === 'user') {
-      return [
-        ...commonCards,
-        {
-          id: 'orders',
-          icon: ShoppingBag,
-          title: 'My Orders',
-          description: 'Track your orders',
-          bgColor: 'bg-gradient-to-br from-emerald-50 via-emerald-100 to-emerald-50',
-          borderColor: 'border-emerald-200/50',
-          textColor: 'text-emerald-600',
-          iconBgColor: 'bg-emerald-100/80',
-          value: '12',
-          change: 8,
-          progress: 65,
-          trend: 'up'
-        },
-        {
-          id: 'wishlist',
-          icon: Heart,
-          title: 'Wishlist',
-          description: 'View saved items',
-          bgColor: 'bg-gradient-to-br from-rose-50 via-rose-100 to-rose-50',
-          borderColor: 'border-rose-200/50',
-          textColor: 'text-rose-600',
-          iconBgColor: 'bg-rose-100/80',
-          value: '24',
-          change: 12,
-          progress: 80,
-          trend: 'up'
-        },
-      ];
-    }
-
-    if (user?.role === 'seller') {
-      return [
-        ...commonCards,
-        {
-          id: 'products',
-          icon: Package,
-          title: 'Products',
-          description: 'Manage your products',
-          bgColor: 'bg-gradient-to-br from-emerald-50 via-emerald-100 to-emerald-50',
-          borderColor: 'border-emerald-200/50',
-          textColor: 'text-emerald-600',
-          iconBgColor: 'bg-emerald-100/80',
-          value: '42',
-          change: 15,
-          progress: 85,
-          trend: 'up'
-        },
-        {
-          id: 'analytics',
-          icon: Activity,
-          title: 'Analytics',
-          description: 'View sales analytics',
-          bgColor: 'bg-gradient-to-br from-amber-50 via-amber-100 to-amber-50',
-          borderColor: 'border-amber-200/50',
-          textColor: 'text-amber-600',
-          iconBgColor: 'bg-amber-100/80',
-          value: '98%',
-          change: 5,
-          progress: 98,
-          trend: 'up'
-        },
-      ];
-    }
-
-    if (user?.role === 'admin') {
-      return [
-        ...commonCards,
-        {
-          id: 'users',
-          icon: Users,
-          title: 'Users',
-          description: 'Manage all users',
-          bgColor: 'bg-gradient-to-br from-red-50 via-red-100 to-red-50',
-          borderColor: 'border-red-200/50',
-          textColor: 'text-red-600',
-          iconBgColor: 'bg-red-100/80',
-          value: '1.2K',
-          change: 8,
-          progress: 90,
-          trend: 'up'
-        },
-        {
-          id: 'admin-analytics',
-          icon: BarChart,
-          title: 'System Analytics',
-          description: 'Complete system overview',
-          bgColor: 'bg-gradient-to-br from-violet-50 via-violet-100 to-violet-50',
-          borderColor: 'border-violet-200/50',
-          textColor: 'text-violet-600',
-          iconBgColor: 'bg-violet-100/80',
-          value: '99.9%',
-          change: 0.1,
-          progress: 99,
-          trend: 'stable'
-        },
-      ];
-    }
-
-    return commonCards;
-  };
-
-  const handleCardClick = (cardId) => {
-    console.log(`Clicked ${cardId}`);
-    switch (cardId) {
-      case 'profile':
-        navigate('/dashboard/profile');
-        break;
-      case 'settings':
-        navigate('/dashboard/settings');
-        break;
-      case 'orders':
-        navigate('/dashboard/orders');
-        break;
-      case 'wishlist':
-        navigate('/dashboard/wishlist');
-        break;
-      case 'products':
-        navigate('/seller/products');
-        break;
-      case 'analytics':
-        navigate('/seller/analytics');
-        break;
-      case 'users':
-        navigate('/admin/users');
-        break;
-      case 'admin-analytics':
-        navigate('/admin/analytics');
-        break;
-      default:
-        console.log(`No route for ${cardId}`);
-    }
-  };
+  if (loading) return <div className="min-h-screen flex items-center justify-center bg-white"><LoadingSpinner /></div>;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50/30">
-      {/* Dashboard Header - Fixed positioning with proper z-index */}
-      <div className="relative z-30">
-        <DashboardHeader
-          title="Overview"
-          subtitle="Welcome back to your marketplace"
-          activeTab={activeTab}
-          onTabChange={(tabId) => {
-            setActiveTab(tabId);
-            if (tabId === 'overview') navigate('/dashboard');
-            else navigate(`/dashboard/${tabId}`);
-          }}
-          onSearch={handleSearch}
-        />
+    <div className="bg-[#F9FAFB] min-h-screen font-sans">
+      {/* Top Navigation / Overview Header */}
+      <div className="bg-white border-b border-gray-100 px-8 py-4 flex items-center justify-between sticky top-0 z-30">
+        <div>
+          <h1 className="text-xl font-black text-gray-900">Overview</h1>
+          <p className="text-xs text-gray-400 font-bold">Welcome back to your marketplace</p>
+        </div>
+
+        <div className="flex items-center gap-8">
+          {/* Search Bar */}
+          <div className="relative group hidden md:block">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-blue-500 transition-colors" size={16} />
+            <input 
+              type="text" 
+              placeholder="Search anything..."
+              className="pl-11 pr-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none w-80 text-sm font-medium transition-all"
+            />
+          </div>
+
+          {/* Navigation Tabs */}
+          <div className="flex items-center bg-gray-50 p-1 rounded-xl">
+            {['Overview', 'Orders', 'Wishlist', 'Settings'].map((tab) => (
+              <button 
+                key={tab}
+                className={`px-4 py-1.5 text-xs font-bold rounded-lg transition-all ${tab === 'Overview' ? 'bg-blue-600 text-white shadow-lg shadow-blue-100' : 'text-gray-500 hover:text-gray-900'}`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+
+          {/* User Section */}
+          <div className="flex items-center gap-4">
+            <button className="relative p-2 text-gray-400 hover:text-blue-600 transition-colors">
+              <Bell size={20} />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+            </button>
+            <div className="flex items-center gap-3">
+              <img 
+                src={user?.avatar || `https://ui-avatars.com/api/?name=${user?.name || 'U'}&background=6366f1&color=fff`} 
+                alt="Profile" 
+                className="w-10 h-10 rounded-full border-2 border-white shadow-sm"
+              />
+              <span className="text-sm font-black text-gray-900 hidden lg:block">{user?.name || 'Elena Rostova'}</span>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Main content with proper spacing */}
-      <main className="relative z-10 max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 pt-20 sm:pt-24 pb-4 sm:pb-6 md:pb-8">
-
-        {/* Welcome Banner */}
-        <div className="mb-6 sm:mb-8 relative">
-          <WelcomeBanner
-            userName={user?.name || 'User'}
-            userRole={user?.role || 'user'}
-            onExport={handleExport}
-            onFilter={handleFilter}
-          />
+      <main className="max-w-[1600px] mx-auto p-8 space-y-8 animate-in fade-in duration-700">
+        
+        {/* Welcome Card */}
+        <div className="bg-gradient-to-r from-blue-50/50 via-white to-blue-50/50 p-8 rounded-[2.5rem] border border-blue-100/30 shadow-sm flex items-center justify-between">
+          <div>
+            <h2 className="text-3xl font-black text-gray-900 mb-1 flex items-center gap-3">
+              <span role="img" aria-label="wave">👋</span> Welcome back, {user?.name?.split(' ')[0] || 'Elena'}!
+            </h2>
+            <p className="text-gray-500 font-medium">Here is what's happening with your account today.</p>
+          </div>
+          <div className="flex gap-3">
+            <button className="flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-100 text-gray-700 rounded-xl text-sm font-bold hover:bg-gray-50 transition shadow-sm">
+              <Filter size={16} /> Filter
+            </button>
+            <button className="flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-100 text-gray-700 rounded-xl text-sm font-bold hover:bg-gray-50 transition shadow-sm">
+              <Download size={16} /> Export Data
+            </button>
+          </div>
         </div>
 
-        {/* Dashboard Stats */}
-        <div className="mb-6 sm:mb-8 relative">
-          <DashboardStats userRole={user?.role} />
-        </div>
-
-        {/* Stats Grid */}
-        <div className="mb-6 sm:mb-8 relative">
-          <StatsGrid
-            cards={getDashboardCards()}
-            onCardClick={handleCardClick}
-          />
-        </div>
-
-        {/* Charts and Data Grid - FIXED: Removed extra container for SalesChart */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 md:gap-8 mb-6 sm:mb-8">
-
-          {/* Sales Chart - Uses its own container */}
-          <SalesChart />
-
-          {/* Top Products Card */}
-          <div className="relative bg-white rounded-xl sm:rounded-2xl shadow-sm sm:shadow-lg p-4 sm:p-6 hover:shadow-md sm:hover:shadow-xl transition-shadow duration-300 border border-gray-100">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 sm:mb-6">
-              <div className="space-y-1">
-                <h3 className="text-base sm:text-lg font-semibold text-gray-900">Top Products</h3>
-                <p className="text-xs sm:text-sm text-gray-600">Best performing items</p>
+        {/* Top Stats Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {/* Profile Card */}
+          <div className="bg-white p-6 rounded-[2rem] border border-gray-50 shadow-sm group hover:shadow-md transition-all">
+            <div className="flex justify-between items-start mb-4">
+              <div>
+                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Profile</p>
+                <h3 className="text-2xl font-black text-gray-900">Active</h3>
+                <p className="text-[10px] text-gray-400 font-bold mt-1">View and edit your profile</p>
               </div>
-              <button className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm text-blue-600 hover:text-blue-700 mt-1 sm:mt-0 transition">
-                View All
-                <ChevronRight className="w-3 h-3 sm:w-4 sm:h-4" />
-              </button>
+              <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center">
+                <User size={22} />
+              </div>
             </div>
-            <div className="max-h-48 sm:max-h-64 overflow-y-auto pr-1">
-              <TopProducts />
+            <div className="w-full bg-gray-50 h-1.5 rounded-full overflow-hidden">
+              <div className="bg-blue-600 h-full rounded-full w-full"></div>
             </div>
+            <p className="text-[10px] text-right font-black text-gray-400 mt-2">100%</p>
+          </div>
+
+          {/* Settings Card */}
+          <div className="bg-white p-6 rounded-[2rem] border border-gray-50 shadow-sm group hover:shadow-md transition-all">
+            <div className="flex justify-between items-start mb-4">
+              <div>
+                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Settings</p>
+                <h3 className="text-2xl font-black text-gray-900">Updated</h3>
+                <p className="text-[10px] text-gray-400 font-bold mt-1">Account settings</p>
+              </div>
+              <div className="w-12 h-12 bg-gray-50 text-gray-400 rounded-2xl flex items-center justify-center">
+                <Settings size={22} />
+              </div>
+            </div>
+            <div className="w-full bg-gray-50 h-1.5 rounded-full overflow-hidden">
+              <div className="bg-blue-400 h-full rounded-full" style={{width: '75%'}}></div>
+            </div>
+            <p className="text-[10px] text-right font-black text-gray-400 mt-2">75%</p>
+          </div>
+
+          {/* My Orders Card */}
+          <div className="bg-white p-6 rounded-[2rem] border border-gray-50 shadow-sm group hover:shadow-md transition-all">
+            <div className="flex justify-between items-start mb-4">
+              <div>
+                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">My Orders</p>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-2xl font-black text-gray-900">{stats?.totalOrders || 0}</h3>
+                  <span className="text-[10px] text-green-500 font-black">+8% this month</span>
+                </div>
+                <p className="text-[10px] text-gray-400 font-bold mt-1">Track your orders</p>
+              </div>
+              <div className="w-12 h-12 bg-green-50 text-green-500 rounded-2xl flex items-center justify-center">
+                <ShoppingBag size={22} />
+              </div>
+            </div>
+            <div className="w-full bg-gray-50 h-1.5 rounded-full overflow-hidden">
+              <div className="bg-green-400 h-full rounded-full" style={{width: '65%'}}></div>
+            </div>
+            <p className="text-[10px] text-right font-black text-gray-400 mt-2">65%</p>
+          </div>
+
+          {/* Wishlist Card */}
+          <div className="bg-white p-6 rounded-[2rem] border border-gray-50 shadow-sm group hover:shadow-md transition-all">
+            <div className="flex justify-between items-start mb-4">
+              <div>
+                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Wishlist</p>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-2xl font-black text-gray-900">{stats?.wishlistCount || 0}</h3>
+                  <span className="text-[10px] text-blue-500 font-black">+12% added</span>
+                </div>
+                <p className="text-[10px] text-gray-400 font-bold mt-1">View saved items</p>
+              </div>
+              <div className="w-12 h-12 bg-rose-50 text-rose-500 rounded-2xl flex items-center justify-center">
+                <Heart size={22} />
+              </div>
+            </div>
+            <div className="w-full bg-gray-50 h-1.5 rounded-full overflow-hidden">
+              <div className="bg-blue-600 h-full rounded-full" style={{width: '80%'}}></div>
+            </div>
+            <p className="text-[10px] text-right font-black text-gray-400 mt-2">80%</p>
           </div>
         </div>
 
-        {/* Recent Orders Card */}
-        <div className="relative bg-white rounded-xl sm:rounded-2xl shadow-sm sm:shadow-lg p-4 sm:p-6 hover:shadow-md sm:hover:shadow-xl transition-shadow duration-300 border border-gray-100">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 sm:mb-6">
-            <div className="space-y-1">
-              <h3 className="text-base sm:text-lg font-semibold text-gray-900">Recent Orders</h3>
-              <p className="text-xs sm:text-sm text-gray-600">Latest customer activities</p>
+        {/* Analytics & Top Products */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Spend Analytics */}
+          <div className="bg-white p-8 rounded-[2.5rem] border border-gray-50 shadow-sm relative overflow-hidden">
+            <div className="flex justify-between items-center mb-8">
+              <div>
+                <h3 className="text-xl font-black text-gray-900">Spend & Activity Analytics</h3>
+                <p className="text-xs text-gray-400 font-bold">Monthly overview</p>
+              </div>
+              <select className="bg-gray-50 border border-gray-100 rounded-xl px-3 py-1.5 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-500">
+                <option>Last 30 Days</option>
+                <option>Last 6 Months</option>
+              </select>
             </div>
-            <div className="flex gap-2 sm:gap-3 mt-2 sm:mt-0">
-              <button
-                onClick={() => navigate('/dashboard/orders')}
-                className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-              >
-                New Order
-              </button>
-              <button
-                onClick={handleExport}
-                className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-gray-50 text-gray-700 rounded-lg hover:bg-gray-100 transition border border-gray-200"
-              >
-                Export
-              </button>
-            </div>
-          </div>
-          <div className="overflow-x-auto -mx-4 sm:mx-0">
-            <div className="min-w-full">
-              <RecentOrders />
-            </div>
-          </div>
-        </div>
+            
+            {/* Smooth Line Chart Visualization */}
+            <div className="h-64 relative mt-10">
+              <svg className="w-full h-full overflow-visible" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.2" />
+                    <stop offset="100%" stopColor="#3b82f6" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                {/* The Area */}
+                <path 
+                  d="M0,200 C50,180 150,220 250,150 C350,80 450,120 550,160 C650,200 750,100 800,50 L800,250 L0,250 Z" 
+                  fill="url(#chartGradient)"
+                  className="transition-all duration-1000"
+                />
+                {/* The Line */}
+                <path 
+                  d="M0,200 C50,180 150,220 250,150 C350,80 450,120 550,160 C650,200 750,100 800,50" 
+                  fill="none" 
+                  stroke="#3b82f6" 
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+                {/* Interaction Point */}
+                <g className="cursor-pointer">
+                  <circle cx="250" cy="150" r="6" fill="#3b82f6" stroke="white" strokeWidth="2" />
+                  <foreignObject x="210" y="100" width="80" height="40">
+                    <div className="bg-white px-3 py-1 rounded-lg shadow-xl border border-gray-100 text-[10px] font-black text-center">
+                      $1,240.50
+                    </div>
+                  </foreignObject>
+                </g>
+              </svg>
 
-        {/* Quick Actions for Mobile */}
-        <div className="lg:hidden mt-6 relative">
-          <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-            <h4 className="font-medium text-gray-900 mb-3">Quick Actions</h4>
-            <div className="grid grid-cols-2 gap-3">
-              {getDashboardCards().slice(0, 4).map(card => (
-                <button
-                  key={card.id}
-                  onClick={() => handleCardClick(card.id)}
-                  className={`${card.bgColor} border ${card.borderColor} rounded-lg p-3 text-center hover:shadow-md transition-all duration-200`}
-                >
-                  <div className="flex justify-center mb-2">
-                    <div className={`p-2 rounded-lg ${card.iconBgColor}`}>
-                      <card.icon className={`w-5 h-5 ${card.textColor}`} />
+              {/* Grid Lines */}
+              <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
+                {[2000, 1500, 1000, 500, 0].map(val => (
+                  <div key={val} className="w-full flex items-center gap-4">
+                    <span className="text-[10px] font-bold text-gray-300 w-8">${val}</span>
+                    <div className="h-px bg-gray-50 flex-1"></div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="flex justify-between px-10 mt-4">
+              {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'].map(m => (
+                <span key={m} className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">{m}</span>
+              ))}
+            </div>
+          </div>
+
+          {/* Saved Top Products */}
+          <div className="bg-white p-8 rounded-[2.5rem] border border-gray-50 shadow-sm">
+            <div className="flex justify-between items-center mb-8">
+              <div>
+                <h3 className="text-xl font-black text-gray-900">Saved Top Products</h3>
+                <p className="text-xs text-gray-400 font-bold">Your most viewed and saved items</p>
+              </div>
+              <Link to="/dashboard/wishlist" className="text-xs font-black text-blue-600 hover:underline">View All</Link>
+            </div>
+            <div className="space-y-4">
+              {wishlist.map(item => (
+                <div key={item.id} className="flex items-center justify-between group p-3 hover:bg-gray-50 rounded-2xl transition-all">
+                  <div className="flex items-center gap-4">
+                    <div className="w-14 h-14 rounded-2xl bg-gray-100 overflow-hidden border border-gray-50">
+                      <img src={item.image} alt={item.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-black text-gray-900">{item.name}</h4>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <span className="text-xs font-bold text-gray-400">${item.price}</span>
+                        <span className="text-[10px] text-amber-500 font-black flex items-center gap-0.5">⭐ {item.rating}</span>
+                        <span className="text-[10px] text-gray-300 font-bold">• {item.status}</span>
+                      </div>
                     </div>
                   </div>
-                  <span className={`text-xs font-medium ${card.textColor}`}>{card.title}</span>
-                </button>
+                  <button className="p-2 text-gray-300 hover:text-rose-500 transition-colors">
+                    <Heart size={18} fill={item.id === 1 ? 'currentColor' : 'none'} className={item.id === 1 ? 'text-rose-500' : ''} />
+                  </button>
+                </div>
               ))}
             </div>
           </div>
         </div>
 
-        {/* Bottom spacing for mobile */}
-        <div className="h-4 sm:h-6 lg:h-8"></div>
+        {/* Recent Orders Table */}
+        <div className="bg-white rounded-[2.5rem] border border-gray-50 shadow-sm overflow-hidden">
+          <div className="p-8 border-b border-gray-50 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-xl font-black text-gray-900">Recent Orders</h3>
+              <p className="text-xs text-gray-400 font-bold">Track and manage your recent marketplace orders</p>
+            </div>
+            <div className="flex gap-3">
+              <button 
+                onClick={() => navigate('/products')}
+                className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-black hover:scale-105 transition-all shadow-lg shadow-blue-100"
+              >
+                <Plus size={18} /> New Order
+              </button>
+              <button className="flex items-center gap-2 px-6 py-2.5 bg-gray-50 text-gray-700 border border-gray-100 rounded-xl text-sm font-black hover:bg-gray-100 transition shadow-sm">
+                <Download size={18} /> Export
+              </button>
+            </div>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="bg-gray-50/50">
+                  <th className="text-left px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-widest">Order ID</th>
+                  <th className="text-left px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-widest">Product</th>
+                  <th className="text-left px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-widest">Date</th>
+                  <th className="text-left px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-widest">Status</th>
+                  <th className="text-left px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-widest">Total Amount</th>
+                  <th className="text-right px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-widest">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-50">
+                {orders.length > 0 ? orders.map(order => (
+                  <tr key={order.id} className="hover:bg-gray-50/30 transition-colors">
+                    <td className="px-8 py-6 text-sm font-bold text-gray-400">#ORD-{order.id}</td>
+                    <td className="px-8 py-6">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-gray-100"></div>
+                        <span className="text-sm font-black text-gray-900">{order.items?.[0]?.product_name || 'Product Item'}</span>
+                      </div>
+                    </td>
+                    <td className="px-8 py-6 text-sm font-bold text-gray-400">
+                      {new Date(order.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                    </td>
+                    <td className="px-8 py-6">
+                      <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase ${
+                        order.status === 'Delivered' ? 'bg-green-50 text-green-600' : 
+                        order.status === 'Shipped' ? 'bg-blue-50 text-blue-600' : 
+                        'bg-yellow-50 text-yellow-600'
+                      }`}>
+                        {order.status}
+                      </span>
+                    </td>
+                    <td className="px-8 py-6 text-sm font-black text-gray-900">${Number(order.total_amount).toFixed(2)}</td>
+                    <td className="px-8 py-6 text-right">
+                      <button className="text-[10px] font-black text-blue-600 hover:underline uppercase tracking-widest">View Details</button>
+                    </td>
+                  </tr>
+                )) : (
+                  [3042, 3041, 3040, 3039].map(id => (
+                    <tr key={id} className="hover:bg-gray-50/30 transition-colors">
+                      <td className="px-8 py-6 text-sm font-bold text-gray-400">#ORD-{id}</td>
+                      <td className="px-8 py-6">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 rounded-lg bg-gray-100"></div>
+                          <span className="text-sm font-black text-gray-900">
+                            {id === 3042 ? 'Wireless Headphones' : id === 3041 ? 'Smart Watch Series X' : id === 3040 ? 'Organic Cotton T-Shirt' : 'Leather Crossbody Bag'}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-8 py-6 text-sm font-bold text-gray-400">Oct 14, 2026</td>
+                      <td className="px-8 py-6">
+                        <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase ${
+                          id === 3042 || id === 3039 ? 'bg-green-50 text-green-600' : 
+                          id === 3041 ? 'bg-blue-50 text-blue-600' : 
+                          'bg-yellow-50 text-yellow-600'
+                        }`}>
+                          {id === 3042 || id === 3039 ? 'Delivered' : id === 3041 ? 'Shipped' : 'Processing'}
+                        </span>
+                      </td>
+                      <td className="px-8 py-6 text-sm font-black text-gray-900">${id === 3042 ? '199.99' : id === 3041 ? '199.50' : id === 3040 ? '19.99' : '59.00'}</td>
+                      <td className="px-8 py-6 text-right">
+                        <button className="text-[10px] font-black text-blue-600 hover:underline uppercase tracking-widest">View Details</button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </main>
     </div>
   );

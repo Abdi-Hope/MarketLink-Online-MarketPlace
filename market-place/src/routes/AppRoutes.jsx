@@ -1,4 +1,4 @@
-﻿// src/routes/AppRoutes.jsx
+// src/routes/AppRoutes.jsx
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth.jsx';
 
@@ -202,6 +202,8 @@ const AppRoutes = () => {
               <Route path="/categories" element={<SellerCategories />} />
               <Route path="/analytics" element={<SellerAnalytics />} />
               <Route path="/profile" element={<SellerProfile />} />
+              <Route path="/customers" element={<div className="p-8 text-center text-gray-400 font-bold uppercase tracking-widest">Customers Management coming soon</div>} />
+              <Route path="/payouts" element={<div className="p-8 text-center text-gray-400 font-bold uppercase tracking-widest">Payouts & Balance coming soon</div>} />
               <Route path="*" element={<Navigate to="/seller" replace />} />
               <Route path="/settings" element={<SellerSettings />} />
             </Routes>

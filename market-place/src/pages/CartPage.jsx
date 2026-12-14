@@ -1,12 +1,21 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import CartItem from '../components/cart/CartItem';
-import CartSidebar from '../components/cart/CartSidebar';
-import CartSummary from '../components/cart/CartSummary';
-import LoadingSpinner from '../components/common/LoadingSpinner';
+import { 
+  ShoppingBag, 
+  Trash2, 
+  ChevronRight, 
+  ArrowLeft, 
+  CreditCard, 
+  ShieldCheck, 
+  Truck,
+  Plus,
+  Minus,
+  X
+} from 'lucide-react';
 import { useCart } from '../context/useCart';
 import { useAuth } from '../context/useAuth';
 import { toast } from 'react-hot-toast';
+import LoadingSpinner from '../components/common/LoadingSpinner';
 
 const CartPage = () => {
   const navigate = useNavigate();
@@ -14,397 +23,227 @@ const CartPage = () => {
   const {
     cartItems,
     loading,
-    error,
     updateQuantity,
     removeItem,
-    saveForLater,
-    moveToCart,
     clearCart,
-    savedItems,
     getCartTotals
   } = useCart();
 
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [localLoading, setLocalLoading] = useState(false);
 
-  // Calculate totals manually if getCartTotals doesn't exist
-  const calculateCartTotals = () => {
-    // Ensure cartItems is an array
-    const items = Array.isArray(cartItems) ? cartItems : [];
-
-    const subtotal = items.reduce((sum, item) => {
-      if (!item) return sum;
-
-      // Extract price - handle multiple possible formats
-      let price = 0;
-      const itemPrice = item.price;
-
-      if (itemPrice) {
-        if (typeof itemPrice === 'object') {
-          // Try all common price property names
-          price = itemPrice.value || itemPrice.amount || itemPrice.current ||
-            itemPrice.regular || itemPrice.price || itemPrice.base || 0;
-        } else if (typeof itemPrice === 'number') {
-          price = itemPrice;
-        } else if (typeof itemPrice === 'string') {
-          price = Number.parseFloat(itemPrice) || 0;
-        }
-      }
-
-      // Check for sale price (if available)
-      if (item.salePrice || item.discountedPrice) {
-        const salePrice = item.salePrice || item.discountedPrice;
-        if (typeof salePrice === 'object') {
-          price = salePrice.value || salePrice.amount || price;
-        } else if (typeof salePrice === 'number') {
-          price = salePrice;
-        } else if (typeof salePrice === 'string') {
-          const parsed = Number.parseFloat(salePrice);
-          if (!Number.isNaN(parsed)) price = parsed;
-        }
-      }
-
-      const quantity = Number.parseInt(item.quantity, 10) || 1;
-      return sum + (price * quantity);
-    }, 0);
-
-    const shipping = subtotal >= 50 ? 0 : 5.99; // Free shipping over $50
-    const tax = Number.parseFloat((subtotal * 0.08).toFixed(2)); // 8% tax
-    const total = Number.parseFloat((subtotal + shipping + tax).toFixed(2));
-    const totalItems = items.reduce((sum, item) => {
-      return sum + (Number.parseInt(item.quantity, 10) || 1);
-    }, 0);
-
-    return {
-      subtotal: Number.parseFloat(subtotal.toFixed(2)),
-      shipping,
-      tax,
-      total,
-      totalItems
-    };
-  };
-
-  // Use getCartTotals from hook if available, otherwise calculate manually
-  const totals = getCartTotals ? getCartTotals() : calculateCartTotals();
+  const totals = getCartTotals();
   const { subtotal, shipping, tax, total, totalItems } = totals;
 
-  const handleQuantityChange = async (id, newQuantity) => {
-    if (newQuantity < 1) {
+  const handleQuantityChange = async (id, currentQty, delta) => {
+    const newQty = currentQty + delta;
+    if (newQty < 1) {
       handleRemoveItem(id);
       return;
     }
-
     setLocalLoading(true);
     try {
-      await updateQuantity(id, newQuantity);
+      await updateQuantity(id, newQty);
     } catch (err) {
-      console.error('Error updating quantity:', err);
-      toast.error('Failed to update quantity. Please try again.');
+      toast.error('Failed to update quantity');
     } finally {
       setLocalLoading(false);
     }
   };
 
   const handleRemoveItem = async (id) => {
-    if (globalThis.confirm('Are you sure you want to remove this item from your cart?')) {
+    if (globalThis.confirm('Remove this item from cart?')) {
       setLocalLoading(true);
       try {
         await removeItem(id);
+        toast.success('Item removed');
       } catch (err) {
-        console.error('Error removing item:', err);
-        toast.error('Failed to remove item. Please try again.');
+        toast.error('Failed to remove item');
       } finally {
         setLocalLoading(false);
       }
     }
-  };
-
-  const handleSaveForLater = async (id) => {
-    setLocalLoading(true);
-    try {
-      await saveForLater(id);
-    } catch (err) {
-      console.error('Error saving item:', err);
-      toast.error('Failed to save item. Please try again.');
-    } finally {
-      setLocalLoading(false);
-    }
-  };
-
-  const handleMoveToCart = async (id) => {
-    setLocalLoading(true);
-    try {
-      await moveToCart(id);
-    } catch (err) {
-      console.error('Error moving item to cart:', err);
-      alert('Failed to move item to cart. Please try again.');
-    } finally {
-      setLocalLoading(false);
-    }
-  };
-
-  const handleCheckout = () => {
-    if (!user) {
-      navigate('/login', { state: { from: '/cart' } });
-      return;
-    }
-
-    if (!cartItems || cartItems.length === 0) {
-      alert('Your cart is empty. Add items before checkout.');
-      return;
-    }
-
-    // Check for out of stock items
-    const outOfStockItems = cartItems.filter(item => item.inStock === false);
-    if (outOfStockItems.length > 0) {
-      alert('Please remove out of stock items before proceeding to checkout.');
-      return;
-    }
-
-    navigate('/checkout');
-  };
-
-  const handleContinueShopping = () => {
-    navigate('/products');
   };
 
   const handleClearCart = async () => {
-    if (globalThis.confirm('Are you sure you want to clear your cart? This action cannot be undone.')) {
+    if (globalThis.confirm('Clear entire cart?')) {
       setLocalLoading(true);
       try {
         await clearCart();
+        toast.success('Cart cleared');
       } catch (err) {
-        console.error('Error clearing cart:', err);
-        alert('Failed to clear cart. Please try again.');
+        toast.error('Failed to clear cart');
       } finally {
         setLocalLoading(false);
       }
     }
   };
 
-  const toggleSidebar = () => {
-    setIsSidebarOpen(!isSidebarOpen);
-  };
-
-  // Show loading state
-  if (loading || localLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <LoadingSpinner size="large" />
-        <p className="ml-4 text-gray-600">Loading cart...</p>
-      </div>
-    );
-  }
-
-  // Show error state
-  if (error) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center max-w-md p-8 bg-white rounded-xl shadow-md">
-          <div className="text-red-600 text-4xl mb-4">⚠️</div>
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Error Loading Cart</h2>
-          <p className="text-gray-600 mb-4">{error.message || 'Failed to load cart'}</p>
-          <div className="space-y-3">
-            <button
-              onClick={() => globalThis.location.reload()}
-              className="px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors w-full"
-            >
-              Try Again
-            </button>
-            <button
-              onClick={handleContinueShopping}
-              className="px-6 py-3 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors w-full"
-            >
-              Continue Shopping
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (loading || localLoading) return <div className="min-h-screen flex items-center justify-center bg-white"><LoadingSpinner /></div>;
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row gap-8">
-          {/* Main Cart Content */}
-          <div className="lg:w-2/3">
-            <div className="bg-white rounded-xl shadow-sm p-6">
-              <div className="flex justify-between items-center mb-6">
-                <h1 className="text-2xl font-bold text-gray-900">Shopping Cart</h1>
-                <div className="flex items-center space-x-2">
-                  <button
-                    onClick={toggleSidebar}
-                    className="lg:hidden flex items-center text-gray-600 hover:text-gray-900 p-2"
-                  >
-                    <span className="mr-2">Cart Summary</span>
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                    </svg>
-                  </button>
-                  <span className="text-gray-600 bg-gray-100 px-3 py-1 rounded-full">
-                    {totalItems} {totalItems === 1 ? 'item' : 'items'}
-                  </span>
-                </div>
-              </div>
+    <div className="bg-[#F9FAFB] min-h-screen font-sans">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-100 px-8 py-6 flex items-center justify-between sticky top-0 z-30">
+        <div className="flex items-center gap-6">
+          <button onClick={() => navigate(-1)} className="p-2.5 hover:bg-gray-50 rounded-xl transition-colors text-gray-400">
+            <ArrowLeft size={20} />
+          </button>
+          <div>
+            <h1 className="text-2xl font-black text-gray-900">Your Cart</h1>
+            <p className="text-xs text-gray-400 font-bold uppercase tracking-widest">{totalItems} Items Selected</p>
+          </div>
+        </div>
+        <button 
+          onClick={handleClearCart}
+          disabled={!cartItems?.length}
+          className="text-xs font-black text-rose-400 hover:text-rose-600 transition-colors uppercase tracking-widest disabled:opacity-30"
+        >
+          Clear Cart
+        </button>
+      </div>
 
-              {!cartItems || cartItems.length === 0 ? (
-                <div className="text-center py-12">
-                  <div className="text-gray-400 mb-4">
-                    <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-                    </svg>
-                  </div>
-                  <h3 className="text-xl font-semibold text-gray-900 mb-2">Your cart is empty</h3>
-                  <p className="text-gray-600 mb-6">Looks like you haven't added any items to your cart yet.</p>
-                  <button
-                    onClick={handleContinueShopping}
-                    className="px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors"
-                  >
-                    Continue Shopping
-                  </button>
-                </div>
-              ) : (
-                <>
-                  {/* Cart Items List */}
-                  <div className="space-y-4">
-                    {cartItems.map((item) => {
-                      // Get item ID - try multiple possible fields
-                      const itemId = item.id || item._id || item.productId;
-
-                      // Prepare item data for CartItem component
-                      const cartItemData = {
-                        ...item,
-                        id: itemId,
-                        // Ensure we have a price value
-                        price: extractPrice(item),
-                        // Ensure we have a quantity
-                        quantity: item.quantity || 1,
-                        // Ensure we have a name/title
-                        name: item.name || item.title || 'Product',
-                        // Ensure we have an image
-                        image: item.image || item.images?.[0] || item.imgUrl || '',
-                      };
-
-                      return (
-                        <CartItem
-                          key={itemId}
-                          item={cartItemData}
-                          onQuantityChange={(newQuantity) => handleQuantityChange(itemId, newQuantity)}
-                          onRemove={() => handleRemoveItem(itemId)}
-                          onSaveForLater={() => handleSaveForLater(itemId)}
-                          isLoading={localLoading}
-                        />
-                      );
-                    })}
+      <main className="max-w-[1400px] mx-auto p-8 animate-in fade-in duration-700">
+        {!cartItems || cartItems.length === 0 ? (
+          <div className="py-32 bg-white rounded-[3rem] border border-gray-100 text-center shadow-sm max-w-2xl mx-auto">
+            <div className="w-24 h-24 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center mx-auto mb-8 shadow-inner shadow-blue-100">
+              <ShoppingBag size={40} />
+            </div>
+            <h2 className="text-3xl font-black text-gray-900 mb-3">Your cart is empty</h2>
+            <p className="text-gray-400 font-medium mb-10 text-lg px-8">
+              Looks like you haven't added anything yet. Explore our latest deals!
+            </p>
+            <button
+              onClick={() => navigate('/products')}
+              className="px-12 py-4 bg-blue-600 text-white rounded-[2rem] font-black shadow-xl shadow-blue-100 hover:scale-105 transition-all flex items-center gap-3 mx-auto"
+            >
+              Start Shopping <ChevronRight size={20} />
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-col xl:flex-row gap-10">
+            {/* Items List */}
+            <div className="xl:flex-1 space-y-6">
+              {cartItems.map((item) => (
+                <div key={item.id || item.productId} className="bg-white p-6 rounded-[2.5rem] border border-gray-50 shadow-sm flex items-center gap-8 group">
+                  <div className="w-32 h-32 rounded-[2rem] overflow-hidden bg-gray-50 border border-gray-100 relative">
+                    <img 
+                      src={item.image || item.images?.[0] || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=200'} 
+                      alt={item.name} 
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                    />
                   </div>
 
-                  {/* Cart Actions */}
-                  <div className="mt-8 pt-6 border-t border-gray-200">
-                    <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
-                      <button
-                        onClick={handleContinueShopping}
-                        className="px-6 py-3 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors w-full sm:w-auto"
-                      >
-                        ← Continue Shopping
-                      </button>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex justify-between items-start mb-2">
+                      <div>
+                        <h3 className="text-lg font-black text-gray-900 truncate pr-4">{item.name || item.title}</h3>
+                        <p className="text-[10px] font-bold text-gray-300 uppercase tracking-widest mt-1">
+                          Category: {item.category || 'General'}
+                        </p>
+                      </div>
+                      <p className="text-xl font-black text-gray-900">${(item.price * (item.quantity || 1)).toFixed(2)}</p>
+                    </div>
 
-                      <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-                        <button
-                          onClick={handleClearCart}
-                          className="px-6 py-3 border border-red-300 text-red-600 font-medium rounded-lg hover:bg-red-50 transition-colors"
+                    <div className="flex items-center justify-between mt-6">
+                      <div className="flex items-center bg-gray-50 p-1 rounded-xl border border-gray-100">
+                        <button 
+                          onClick={() => handleQuantityChange(item.id || item.productId, item.quantity || 1, -1)}
+                          className="p-2 hover:bg-white hover:text-blue-600 rounded-lg transition-all"
                         >
-                          Clear Cart
+                          <Minus size={14} />
                         </button>
-                        <button
-                          onClick={() => {
-                            // You can implement save cart to localStorage or backend
-                            globalThis.localStorage.setItem('savedCart', JSON.stringify(cartItems));
-                            toast.success('Cart saved! You can retrieve it later.');
-                          }}
-                          className="px-6 py-3 border border-blue-300 text-blue-600 font-medium rounded-lg hover:bg-blue-50 transition-colors"
+                        <span className="w-12 text-center text-sm font-black text-gray-900">{item.quantity || 1}</span>
+                        <button 
+                          onClick={() => handleQuantityChange(item.id || item.productId, item.quantity || 1, 1)}
+                          className="p-2 hover:bg-white hover:text-blue-600 rounded-lg transition-all"
                         >
-                          Save Cart
+                          <Plus size={14} />
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-4">
+                        <button className="text-[10px] font-black text-blue-600 uppercase tracking-widest hover:underline">Save for later</button>
+                        <button 
+                          onClick={() => handleRemoveItem(item.id || item.productId)}
+                          className="p-2.5 text-gray-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all"
+                        >
+                          <Trash2 size={18} />
                         </button>
                       </div>
                     </div>
                   </div>
-                </>
-              )}
+                </div>
+              ))}
             </div>
 
-            {/* Recommendations Section - Only show if cart has items */}
-            {cartItems && cartItems.length > 0 && (
-              <div className="mt-8 bg-white rounded-xl shadow-sm p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">You might also like</h3>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div className="text-center text-gray-500 py-8 border-2 border-dashed border-gray-200 rounded-lg">
-                    <svg className="w-8 h-8 mx-auto mb-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                    <p className="text-sm">More products coming soon</p>
+            {/* Checkout Sidebar */}
+            <div className="xl:w-96 space-y-6">
+              <div className="bg-white p-8 rounded-[2.5rem] border border-gray-50 shadow-sm sticky top-28">
+                <h3 className="text-xl font-black text-gray-900 mb-8">Order Summary</h3>
+                
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Subtotal</span>
+                    <span className="text-sm font-black text-gray-900">${subtotal.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Estimated Shipping</span>
+                    <span className="text-sm font-black text-green-600">{shipping === 0 ? 'FREE' : `$${shipping.toFixed(2)}`}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Tax (8%)</span>
+                    <span className="text-sm font-black text-gray-900">${tax.toFixed(2)}</span>
+                  </div>
+                  <div className="h-px bg-gray-50 my-2"></div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm font-black text-gray-900 uppercase tracking-widest">Total Amount</span>
+                    <span className="text-2xl font-black text-blue-600">${total.toFixed(2)}</span>
+                  </div>
+                </div>
+
+                <div className="mt-10 space-y-4">
+                  <button
+                    onClick={() => navigate('/checkout')}
+                    className="w-full py-4 bg-blue-600 text-white rounded-[2rem] font-black shadow-xl shadow-blue-100 hover:scale-105 transition-all flex items-center justify-center gap-3"
+                  >
+                    Checkout Now <CreditCard size={18} />
+                  </button>
+                  <button
+                    onClick={() => navigate('/products')}
+                    className="w-full py-4 bg-gray-50 text-gray-600 rounded-[2rem] font-black hover:bg-gray-100 transition-all flex items-center justify-center gap-2"
+                  >
+                    Continue Shopping
+                  </button>
+                </div>
+
+                <div className="mt-10 grid grid-cols-2 gap-4">
+                  <div className="bg-gray-50/50 p-4 rounded-2xl flex flex-col items-center text-center gap-2 border border-gray-50">
+                    <ShieldCheck size={20} className="text-blue-500" />
+                    <span className="text-[10px] font-black text-gray-400 uppercase leading-tight">Secure Payment</span>
+                  </div>
+                  <div className="bg-gray-50/50 p-4 rounded-2xl flex flex-col items-center text-center gap-2 border border-gray-50">
+                    <Truck size={20} className="text-emerald-500" />
+                    <span className="text-[10px] font-black text-gray-400 uppercase leading-tight">Fast Delivery</span>
                   </div>
                 </div>
               </div>
-            )}
-          </div>
 
-          {/* Cart Summary Sidebar */}
-          <div className={`lg:w-1/3 ${isSidebarOpen ? 'block fixed top-0 right-0 h-full w-4/5 z-50 bg-white p-6 overflow-y-auto shadow-2xl' : 'hidden lg:block'}`}>
-            <div className="sticky top-8">
-              {isSidebarOpen && (
-                <div className="flex justify-between items-center mb-6 lg:hidden">
-                  <h2 className="text-xl font-bold text-gray-900">Order Summary</h2>
-                  <button
-                    onClick={toggleSidebar}
-                    className="p-2 text-gray-500 hover:text-gray-700"
-                  >
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
+              {/* Promo Code Box */}
+              <div className="bg-white p-6 rounded-[2.5rem] border border-gray-50 shadow-sm">
+                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4 ml-2">Have a promo code?</p>
+                <div className="flex gap-2">
+                  <input 
+                    type="text" 
+                    placeholder="MARKET20" 
+                    className="flex-1 px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none text-xs font-bold uppercase"
+                  />
+                  <button className="px-5 py-3 bg-gray-900 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-black transition-all">Apply</button>
                 </div>
-              )}
-              <CartSummary
-                subtotal={subtotal}
-                shipping={shipping}
-                tax={tax}
-                total={total}
-                totalItems={totalItems}
-                onCheckout={handleCheckout}
-                isCheckoutDisabled={!cartItems || cartItems.length === 0 || cartItems.some(item => item.inStock === false)}
-                cartItems={cartItems}
-              />
+              </div>
             </div>
           </div>
-        </div>
-
-        {/* Saved Items Sidebar */}
-        {savedItems && savedItems.length > 0 && (
-          <div className="mt-8">
-            <CartSidebar
-              savedItems={savedItems}
-              onMoveToCart={handleMoveToCart}
-              isLoading={localLoading}
-            />
-          </div>
         )}
-
-        {/* Mobile Sidebar Overlay */}
-        {isSidebarOpen && (
-          <button
-            className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden cursor-pointer"
-            onClick={toggleSidebar}
-            aria-label="Close sidebar"
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                toggleSidebar();
-              }
-            }}
-            tabIndex={0}
-          />
-        )}
-      </div>
+      </main>
     </div>
   );
 };

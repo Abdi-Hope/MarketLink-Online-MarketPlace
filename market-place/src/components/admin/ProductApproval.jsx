@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CheckCircle2, XCircle, Eye, Shield, Package, Clock, DollarSign } from 'lucide-react';
 
 const ProductApproval = () => {
   const [pendingProducts, setPendingProducts] = useState([
@@ -10,54 +11,82 @@ const ProductApproval = () => {
 
   const handleApprove = (id) => {
     setPendingProducts(products => products.filter(p => p.id !== id));
-    alert(`Product ${id} approved!`);
   };
 
   const handleReject = (id) => {
     setPendingProducts(products => products.filter(p => p.id !== id));
-    alert(`Product ${id} rejected!`);
   };
 
   return (
-    <div className="bg-white rounded-xl shadow border border-gray-200 p-6">
-      <h3 className="text-xl font-bold text-gray-900 mb-6">Pending Product Approvals</h3>
+    <div className="bg-white rounded-[32px] shadow-sm border border-gray-100 overflow-hidden animate-in fade-in duration-500">
+      <div className="p-8 border-b border-gray-50 bg-[#F8FAFC]/50">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="text-2xl font-bold text-gray-900 tracking-tight">Moderation Queue</h3>
+            <p className="text-sm text-gray-500 font-medium mt-1">Review and approve new marketplace listings</p>
+          </div>
+          <div className="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center border border-amber-100/50 shadow-sm shadow-amber-500/5">
+            <Package size={22} />
+          </div>
+        </div>
+      </div>
       
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto scrollbar-hide">
         <table className="w-full">
           <thead>
-            <tr className="border-b border-gray-200">
-              <th className="text-left py-3 px-4 text-sm font-medium text-gray-700">Product</th>
-              <th className="text-left py-3 px-4 text-sm font-medium text-gray-700">Seller</th>
-              <th className="text-left py-3 px-4 text-sm font-medium text-gray-700">Price</th>
-              <th className="text-left py-3 px-4 text-sm font-medium text-gray-700">Submitted</th>
-              <th className="text-left py-3 px-4 text-sm font-medium text-gray-700">Actions</th>
+            <tr className="bg-[#F8FAFC]/30 border-b border-gray-50">
+              <th className="text-left py-5 px-8 text-xs font-bold text-gray-400 uppercase tracking-widest">Product Details</th>
+              <th className="text-left py-5 px-8 text-xs font-bold text-gray-400 uppercase tracking-widest">Seller</th>
+              <th className="text-left py-5 px-8 text-xs font-bold text-gray-400 uppercase tracking-widest">Price</th>
+              <th className="text-left py-5 px-8 text-xs font-bold text-gray-400 uppercase tracking-widest">Submission</th>
+              <th className="text-right py-5 px-8 text-xs font-bold text-gray-400 uppercase tracking-widest">Actions</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-gray-50">
             {pendingProducts.map((product) => (
-              <tr key={product.id} className="border-b border-gray-100 hover:bg-gray-50">
-                <td className="py-4 px-4">
-                  <div className="font-medium text-gray-900">{product.name}</div>
+              <tr key={product.id} className="hover:bg-[#F8FAFC]/50 transition-colors group">
+                <td className="py-6 px-8">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center text-gray-400 border border-gray-100 group-hover:scale-110 transition-transform">
+                      <Package size={20} />
+                    </div>
+                    <div className="font-bold text-gray-900">{product.name}</div>
+                  </div>
                 </td>
-                <td className="py-4 px-4 text-gray-600">{product.seller}</td>
-                <td className="py-4 px-4 font-medium">${product.price}</td>
-                <td className="py-4 px-4 text-gray-500 text-sm">{product.submitted}</td>
-                <td className="py-4 px-4">
-                  <div className="flex space-x-2">
+                <td className="py-6 px-8 text-sm text-gray-600 font-medium">{product.seller}</td>
+                <td className="py-6 px-8">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-green-50 text-green-700 rounded-full text-xs font-bold border border-green-100/50">
+                    <DollarSign size={12} />
+                    {product.price.toFixed(2)}
+                  </div>
+                </td>
+                <td className="py-6 px-8">
+                  <div className="flex items-center gap-2 text-xs text-gray-500 font-medium">
+                    <Clock size={14} className="text-gray-400" />
+                    {product.submitted}
+                  </div>
+                </td>
+                <td className="py-6 px-8">
+                  <div className="flex items-center justify-end gap-3">
                     <button
                       onClick={() => handleApprove(product.id)}
-                      className="px-3 py-1 bg-green-100 text-green-700 rounded text-sm font-medium hover:bg-green-200"
+                      className="p-2.5 bg-green-50 text-green-600 rounded-xl hover:bg-green-600 hover:text-white transition-all shadow-sm border border-green-100/50"
+                      title="Approve Listing"
                     >
-                      Approve
+                      <CheckCircle2 size={18} />
                     </button>
                     <button
                       onClick={() => handleReject(product.id)}
-                      className="px-3 py-1 bg-red-100 text-red-700 rounded text-sm font-medium hover:bg-red-200"
+                      className="p-2.5 bg-red-50 text-red-600 rounded-xl hover:bg-red-600 hover:text-white transition-all shadow-sm border border-red-100/50"
+                      title="Reject Listing"
                     >
-                      Reject
+                      <XCircle size={18} />
                     </button>
-                    <button className="px-3 py-1 bg-gray-100 text-gray-700 rounded text-sm font-medium hover:bg-gray-200">
-                      View
+                    <button 
+                      className="p-2.5 bg-gray-50 text-gray-400 rounded-xl hover:bg-gray-200 hover:text-gray-700 transition-all border border-gray-100"
+                      title="View Details"
+                    >
+                      <Eye size={18} />
                     </button>
                   </div>
                 </td>
@@ -68,8 +97,9 @@ const ProductApproval = () => {
       </div>
       
       {pendingProducts.length === 0 && (
-        <div className="text-center py-8 text-gray-500">
-          No pending products for approval
+        <div className="text-center py-20">
+          <Shield className="mx-auto mb-4 opacity-10 text-gray-400" size={64} />
+          <p className="text-gray-400 font-bold uppercase tracking-widest text-sm">No pending approvals</p>
         </div>
       )}
     </div>

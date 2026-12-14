@@ -1,13 +1,24 @@
 import React from 'react';
-import { BarChart3, TrendingUp, Users, ShoppingCart, ArrowUpRight, ArrowDownRight, Calendar, Download } from 'lucide-react';
+import { 
+  BarChart3, 
+  TrendingUp, 
+  Users, 
+  ShoppingBag, 
+  ArrowUpRight, 
+  ArrowDownRight, 
+  Calendar, 
+  Download,
+  Filter,
+  ArrowRight
+} from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
 const AnalyticsPage = () => {
     const stats = [
-        { label: 'Total Spending', value: '$4,250.00', change: '+12.5%', icon: ShoppingCart, color: 'text-blue-600', bg: 'bg-blue-50', trend: 'up' },
-        { label: 'Orders Placed', value: '24', change: '+18.2%', icon: BarChart3, color: 'text-purple-600', bg: 'bg-purple-50', trend: 'up' },
-        { label: 'Unique Sellers', value: '12', change: '-2.4%', icon: Users, color: 'text-emerald-600', bg: 'bg-emerald-50', trend: 'down' },
-        { label: 'Category Diversity', value: '8', change: '0%', icon: TrendingUp, color: 'text-orange-600', bg: 'bg-orange-50', trend: 'neutral' },
+        { label: 'Total Spending', value: '$4,250.00', change: '+12.5%', icon: <ShoppingBag />, color: 'blue', trend: 'up' },
+        { label: 'Orders Placed', value: '24', change: '+18.2%', icon: <BarChart3 />, color: 'indigo', trend: 'up' },
+        { label: 'Unique Sellers', value: '12', change: '-2.4%', icon: <Users />, color: 'emerald', trend: 'down' },
+        { label: 'Category Diversity', value: '8', change: '0%', icon: <TrendingUp />, color: 'amber', trend: 'neutral' },
     ];
 
     const handleExport = () => {
@@ -19,147 +30,177 @@ const AnalyticsPage = () => {
     };
 
     return (
-        <div className="min-h-screen p-4 md:p-6 lg:p-8">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <div className="bg-[#F9FAFB] min-h-screen font-sans">
+            {/* Header */}
+            <div className="bg-white border-b border-gray-100 px-8 py-6 flex items-center justify-between sticky top-0 z-30">
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-800">Analytics</h1>
-                    <p className="text-gray-600 mt-1">Deep dive into your shopping habits and spending</p>
+                    <h1 className="text-2xl font-black text-gray-900">Analytics</h1>
+                    <p className="text-xs text-gray-400 font-bold">Deep dive into your shopping habits and spending</p>
                 </div>
                 <div className="flex gap-3">
-                    <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl font-semibold text-gray-700 hover:bg-gray-50 transition-all shadow-sm">
-                        <Calendar size={18} />
-                        <span>Last 30 Days</span>
+                    <button className="flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-100 text-gray-700 rounded-xl text-sm font-bold hover:bg-gray-50 transition shadow-sm">
+                        <Calendar size={16} /> Last 30 Days
                     </button>
                     <button
                         onClick={handleExport}
-                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100"
+                        className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-black hover:scale-105 transition-all shadow-lg shadow-blue-100"
                     >
-                        <Download size={18} />
-                        <span>Export Data</span>
+                        <Download size={16} /> Export Data
                     </button>
                 </div>
             </div>
 
-            {/* Stats Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                {stats.map((stat, idx) => (
-                    <div key={idx} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-start justify-between">
-                        <div>
-                            <p className="text-sm font-medium text-gray-500 mb-1">{stat.label}</p>
-                            <h3 className="text-2xl font-black text-gray-900">{stat.value}</h3>
-                            <div className="flex items-center gap-1 mt-2">
-                                {stat.trend === 'up' && <ArrowUpRight size={14} className="text-green-500" />}
-                                {stat.trend === 'down' && <ArrowDownRight size={14} className="text-red-500" />}
-                                <span className={`text-xs font-bold ${stat.trend === 'up' ? 'text-green-500' : stat.trend === 'down' ? 'text-red-500' : 'text-gray-400'}`}>
-                                    {stat.change}
-                                </span>
-                                <span className="text-[10px] text-gray-400 uppercase font-medium">vs last month</span>
+            <main className="max-w-[1400px] mx-auto p-8 space-y-8 animate-in fade-in duration-700">
+                
+                {/* Stats Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {stats.map((stat, idx) => (
+                        <div key={idx} className="bg-white p-6 rounded-[2rem] border border-gray-50 shadow-sm flex items-center gap-5 group hover:shadow-md transition-all">
+                            <div className={`w-14 h-14 bg-${stat.color}-50 text-${stat.color}-500 rounded-2xl flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform`}>
+                                {stat.icon}
+                            </div>
+                            <div>
+                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{stat.label}</p>
+                                <h3 className="text-2xl font-black text-gray-900 mt-0.5">{stat.value}</h3>
+                                <div className="flex items-center gap-1.5 mt-1">
+                                    <span className={`text-[10px] font-black flex items-center gap-0.5 ${stat.trend === 'up' ? 'text-green-500' : stat.trend === 'down' ? 'text-rose-500' : 'text-gray-400'}`}>
+                                        {stat.trend === 'up' ? <ArrowUpRight size={10} /> : stat.trend === 'down' ? <ArrowDownRight size={10} /> : null}
+                                        {stat.change}
+                                    </span>
+                                    <span className="text-[10px] text-gray-300 font-bold uppercase tracking-tighter">vs last month</span>
+                                </div>
                             </div>
                         </div>
-                        <div className={`p-3 rounded-xl ${stat.bg} ${stat.color}`}>
-                            <stat.icon size={24} />
+                    ))}
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    {/* Spending Chart */}
+                    <div className="lg:col-span-2 bg-white p-8 rounded-[2.5rem] border border-gray-50 shadow-sm">
+                        <div className="flex items-center justify-between mb-10">
+                            <div>
+                                <h3 className="text-xl font-black text-gray-900">Spending Overview</h3>
+                                <p className="text-xs text-gray-400 font-bold">Monthly cash flow and purchase activity</p>
+                            </div>
+                            <div className="flex bg-gray-50 p-1 rounded-xl">
+                                {['Weekly', 'Monthly', 'Yearly'].map(t => (
+                                    <button key={t} className={`px-4 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all ${t === 'Monthly' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}>
+                                        {t}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                        
+                        <div className="h-72 relative mt-10">
+                            <svg className="w-full h-full overflow-visible" preserveAspectRatio="none">
+                                <defs>
+                                    <linearGradient id="spendGradient" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.2" />
+                                        <stop offset="100%" stopColor="#3b82f6" stopOpacity="0" />
+                                    </linearGradient>
+                                </defs>
+                                <path 
+                                    d="M0,200 C100,180 200,240 300,150 C400,60 500,120 600,80 C700,40 800,100 900,50 L900,280 L0,280 Z" 
+                                    fill="url(#spendGradient)"
+                                />
+                                <path 
+                                    d="M0,200 C100,180 200,240 300,150 C400,60 500,120 600,80 C700,40 800,100 900,50" 
+                                    fill="none" 
+                                    stroke="#3b82f6" 
+                                    strokeWidth="3"
+                                    strokeLinecap="round"
+                                />
+                                <circle cx="300" cy="150" r="5" fill="#3b82f6" stroke="white" strokeWidth="2" />
+                            </svg>
+
+                            <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
+                                {[5000, 4000, 3000, 2000, 1000, 0].map(val => (
+                                    <div key={val} className="w-full flex items-center gap-4">
+                                        <span className="text-[10px] font-bold text-gray-200 w-8">${val}</span>
+                                        <div className="h-px bg-gray-50 flex-1"></div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="flex justify-between px-10 mt-6 text-[10px] font-black text-gray-300 uppercase tracking-[0.2em]">
+                            <span>Jan</span><span>Mar</span><span>May</span><span>Jul</span><span>Sep</span><span>Nov</span>
                         </div>
                     </div>
-                ))}
-            </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
-                {/* Spending Chart Placeholder */}
-                <div className="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                    <div className="flex items-center justify-between mb-8">
-                        <h3 className="text-lg font-bold text-gray-800">Spending Overview</h3>
-                        <select className="bg-gray-50 border-none text-xs font-bold rounded-lg px-3 py-1.5 focus:ring-0">
-                            <option>Weekly</option>
-                            <option>Monthly</option>
-                            <option>Yearly</option>
-                        </select>
-                    </div>
-                    <div className="h-64 flex items-end justify-between gap-2 px-2">
-                        {[40, 65, 45, 90, 55, 75, 50, 85, 60, 95, 70, 80].map((height, i) => (
-                            <div key={i} className="flex-1 group relative">
-                                <div
-                                    className="w-full bg-blue-100 rounded-t-lg group-hover:bg-blue-600 transition-all duration-300"
-                                    style={{ height: `${height}%` }}
-                                ></div>
-                                <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-[10px] py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">
-                                    ${(height * 10).toFixed(2)}
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                    <div className="flex justify-between mt-4 text-[10px] font-bold text-gray-400 uppercase tracking-widest px-2">
-                        <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span>
-                        <span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
-                    </div>
-                </div>
-
-                {/* Category Breakdown */}
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                    <h3 className="text-lg font-bold text-gray-800 mb-6">Top Categories</h3>
-                    <div className="space-y-6">
-                        {[
-                            { name: 'Electronics', percent: 45, color: 'bg-blue-500' },
-                            { name: 'Fashion', percent: 25, color: 'bg-purple-500' },
-                            { name: 'Home & Living', percent: 15, color: 'bg-emerald-500' },
-                            { name: 'Others', percent: 15, color: 'bg-orange-500' },
-                        ].map((cat, i) => (
-                            <div key={i}>
-                                <div className="flex justify-between items-center text-sm font-bold mb-2">
-                                    <span className="text-gray-700">{cat.name}</span>
-                                    <span className="text-gray-400">{cat.percent}%</span>
-                                </div>
-                                <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                                    <div className={`h-full ${cat.color} rounded-full`} style={{ width: `${cat.percent}%` }}></div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                    <div className="mt-8 pt-6 border-t border-gray-50">
-                        <button className="w-full py-3 bg-gray-50 text-gray-600 rounded-xl font-bold text-sm hover:bg-gray-100 transition-all">
-                            View Full Breakdown
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            {/* Recent Activity Table */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                <div className="p-6 border-b border-gray-50">
-                    <h3 className="text-lg font-bold text-gray-800">Recent Insights</h3>
-                </div>
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left">
-                        <thead>
-                            <tr className="bg-gray-50/50 text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                                <th className="px-6 py-4">Insight</th>
-                                <th className="px-6 py-4">Impact</th>
-                                <th className="px-6 py-4">Status</th>
-                                <th className="px-6 py-4 text-right">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-50">
+                    {/* Category Breakdown */}
+                    <div className="bg-white p-8 rounded-[2.5rem] border border-gray-50 shadow-sm">
+                        <h3 className="text-xl font-black text-gray-900 mb-8">Top Categories</h3>
+                        <div className="space-y-8">
                             {[
-                                { tip: 'Unused subscription detected in electronics', impact: 'Save $15/mo', status: 'High', color: 'text-red-600' },
-                                { tip: '3 items in your wishlist have a price drop', impact: 'Save $45.00', status: 'Medium', color: 'text-blue-600' },
-                                { tip: 'Bulk purchase available for recurring items', impact: 'Save 10%', status: 'Low', color: 'text-emerald-600' },
-                            ].map((item, i) => (
-                                <tr key={i} className="hover:bg-gray-50/50 transition-colors">
-                                    <td className="px-6 py-4 text-sm font-medium text-gray-800">{item.tip}</td>
-                                    <td className="px-6 py-4 text-sm font-black text-gray-900">{item.impact}</td>
-                                    <td className="px-6 py-4">
-                                        <span className={`text-[10px] font-black uppercase px-2 py-1 rounded-lg bg-gray-100 ${item.color}`}>
-                                            {item.status}
-                                        </span>
-                                    </td>
-                                    <td className="px-6 py-4 text-right">
-                                        <button className="text-blue-600 hover:text-blue-800 font-bold text-sm">View</button>
-                                    </td>
-                                </tr>
+                                { name: 'Electronics', percent: 45, color: 'blue' },
+                                { name: 'Fashion', percent: 25, color: 'indigo' },
+                                { name: 'Home & Living', percent: 15, color: 'emerald' },
+                                { name: 'Others', percent: 15, color: 'amber' },
+                            ].map((cat, i) => (
+                                <div key={i} className="group">
+                                    <div className="flex justify-between items-center mb-2">
+                                        <span className="text-xs font-black text-gray-700 uppercase tracking-widest">{cat.name}</span>
+                                        <span className="text-xs font-black text-blue-600">{cat.percent}%</span>
+                                    </div>
+                                    <div className="w-full h-2 bg-gray-50 rounded-full overflow-hidden">
+                                        <div 
+                                            className={`h-full bg-${cat.color}-500 rounded-full transition-all duration-1000`} 
+                                            style={{ width: `${cat.percent}%` }}
+                                        ></div>
+                                    </div>
+                                </div>
                             ))}
-                        </tbody>
-                    </table>
+                        </div>
+                        <div className="mt-12 pt-8 border-t border-gray-50">
+                            <button className="w-full py-4 bg-gray-50 text-gray-400 hover:text-gray-900 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all">
+                                View Full Breakdown
+                            </button>
+                        </div>
+                    </div>
                 </div>
-            </div>
+
+                {/* Insights Table */}
+                <div className="bg-white rounded-[2.5rem] border border-gray-50 shadow-sm overflow-hidden">
+                    <div className="p-8 border-b border-gray-50">
+                        <h3 className="text-xl font-black text-gray-900">Recent Insights</h3>
+                        <p className="text-xs text-gray-400 font-bold mt-1">Smart suggestions based on your purchase history</p>
+                    </div>
+                    <div className="overflow-x-auto">
+                        <table className="w-full">
+                            <thead>
+                                <tr className="bg-gray-50/50">
+                                    <th className="text-left px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-widest">Recommendation</th>
+                                    <th className="text-left px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-widest">Potential Impact</th>
+                                    <th className="text-left px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-widest">Priority</th>
+                                    <th className="text-right px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-widest">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-50">
+                                {[
+                                    { tip: 'Unused subscription detected in Electronics', impact: 'Save $15.00 / mo', status: 'High', color: 'rose' },
+                                    { tip: '3 items in your wishlist have a significant price drop', impact: 'Save $45.00 total', status: 'Medium', color: 'blue' },
+                                    { tip: 'Bulk purchase available for your recurring orders', impact: 'Save 12% on average', status: 'Low', color: 'emerald' },
+                                ].map((item, i) => (
+                                    <tr key={i} className="hover:bg-gray-50/30 transition-colors">
+                                        <td className="px-8 py-6 text-sm font-bold text-gray-700">{item.tip}</td>
+                                        <td className="px-8 py-6 text-sm font-black text-gray-900">{item.impact}</td>
+                                        <td className="px-8 py-6">
+                                            <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-${item.color}-50 text-${item.color}-600 border border-${item.color}-100`}>
+                                                {item.status}
+                                            </span>
+                                        </td>
+                                        <td className="px-8 py-6 text-right">
+                                            <button className="p-2 text-gray-300 hover:text-blue-600 transition-colors">
+                                                <ArrowRight size={20} />
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
         </div>
     );
 };

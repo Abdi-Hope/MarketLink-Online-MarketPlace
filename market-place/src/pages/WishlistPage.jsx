@@ -1,16 +1,28 @@
 import React, { useState } from 'react';
-import { ShoppingCart, Trash2, Share2, Heart, ArrowRight, PackageX, CheckCircle, ExternalLink } from 'lucide-react';
+import { 
+  ShoppingCart, 
+  Trash2, 
+  Share2, 
+  Heart, 
+  ArrowRight, 
+  PackageX, 
+  CheckCircle, 
+  ExternalLink,
+  Plus,
+  ArrowUpRight,
+  Bell
+} from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 
 const WishlistPage = () => {
   const navigate = useNavigate();
   const [wishlistItems, setWishlistItems] = useState([
-    { id: 1, name: 'Wireless Headphones', price: 99.99, inStock: true, addedDate: '2024-01-10', image: '🎧' },
-    { id: 2, name: 'Smart Watch', price: 249.99, inStock: true, addedDate: '2024-01-09', image: '⌚' },
-    { id: 3, name: 'Running Shoes', price: 129.99, inStock: false, addedDate: '2024-01-08', image: '👟' },
-    { id: 4, name: 'Coffee Maker', price: 79.99, inStock: true, addedDate: '2024-01-07', image: '☕' },
-    { id: 5, name: 'Desk Lamp', price: 34.99, inStock: true, addedDate: '2024-01-06', image: '💡' },
+    { id: 1, name: 'Premium Wireless Headphones', price: 199.99, rating: 4.8, status: 'Active', image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=200', inStock: true },
+    { id: 2, name: 'Smart Watch Series X', price: 199.50, rating: 4.5, status: 'Active', image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200', inStock: true },
+    { id: 3, name: 'Organic Cotton T-Shirt', price: 19.99, rating: 4.2, status: 'In Stock', image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=200', inStock: true },
+    { id: 4, name: 'Leather Crossbody Bag', price: 59.00, rating: 4.7, status: 'Limited', image: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=200', inStock: false },
+    { id: 5, name: 'Gourmet Coffee Beans', price: 12.50, rating: 4.9, status: 'Out of stock', image: 'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=200', inStock: false },
   ]);
 
   const removeFromWishlist = (id, name) => {
@@ -28,177 +40,187 @@ const WishlistPage = () => {
   const totalValue = wishlistItems.reduce((sum, item) => sum + item.price, 0);
 
   return (
-    <div className="min-h-screen bg-transparent p-4 md:p-6 lg:p-8 font-sans">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+    <div className="bg-[#F9FAFB] min-h-screen font-sans">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-100 px-8 py-6 flex items-center justify-between sticky top-0 z-30">
         <div>
-          <h1 className="text-3xl font-bold text-gray-800">My Wishlist</h1>
-          <p className="text-gray-600 mt-1">Keep track of items you love and buy them later</p>
+          <h1 className="text-2xl font-black text-gray-900">Wishlist</h1>
+          <p className="text-xs text-gray-400 font-bold">Items you've saved for later</p>
         </div>
-        <div className="flex gap-3">
+
+        <div className="flex items-center gap-4">
           <button
-            onClick={() => {
-              toast.success("Wishlist link copied to clipboard!");
-            }}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-all shadow-sm"
+            onClick={() => toast.success("Link copied to clipboard!")}
+            className="flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-100 text-gray-700 rounded-xl text-sm font-bold hover:bg-gray-50 transition shadow-sm"
           >
-            <Share2 size={18} />
-            <span>Share</span>
+            <Share2 size={16} /> Share List
           </button>
         </div>
       </div>
 
-      {wishlistItems.length > 0 ? (
-        <div className="grid grid-cols-1 xl:grid-cols-4 gap-8">
-          {/* Main Content */}
-          <div className="xl:col-span-3 space-y-4">
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-              <div className="divide-y divide-gray-50">
+      <main className="max-w-[1400px] mx-auto p-8 space-y-8 animate-in fade-in duration-700">
+        
+        {wishlistItems.length > 0 ? (
+          <div className="grid grid-cols-1 xl:grid-cols-4 gap-8">
+            {/* Main Content */}
+            <div className="xl:col-span-3 space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {wishlistItems.map(item => (
-                  <div key={item.id} className="p-4 sm:p-6 flex flex-col sm:flex-row items-center gap-6 group hover:bg-gray-50/50 transition-colors">
-                    <div className="w-24 h-24 sm:w-28 sm:h-28 bg-gray-100 rounded-2xl flex items-center justify-center text-4xl shadow-inner shrink-0 group-hover:scale-105 transition-transform">
-                      {item.image}
-                    </div>
-
-                    <div className="flex-1 text-center sm:text-left">
-                      <h3 className="text-lg font-bold text-gray-800 mb-1">{item.name}</h3>
-                      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 mb-3">
-                        <span className="text-xl font-black text-blue-600">${item.price.toFixed(2)}</span>
-                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${item.inStock ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
-                          }`}>
-                          {item.inStock ? <CheckCircle size={12} /> : <PackageX size={12} />}
-                          {item.inStock ? 'In Stock' : 'Out of Stock'}
-                        </span>
-                      </div>
-                      <p className="text-xs text-gray-400">Added on: {item.addedDate}</p>
-                    </div>
-
-                    <div className="flex sm:flex-col gap-2 w-full sm:w-auto">
-                      <button
-                        disabled={!item.inStock}
-                        onClick={() => moveToCart(item)}
-                        className={`flex-1 sm:w-40 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold transition-all shadow-sm ${item.inStock
-                            ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-100'
-                            : 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                          }`}
+                  <div key={item.id} className="bg-white rounded-[2.5rem] border border-gray-50 shadow-sm p-6 group hover:shadow-md transition-all">
+                    <div className="relative aspect-square rounded-[2rem] overflow-hidden bg-gray-100 mb-6">
+                      <img 
+                        src={item.image} 
+                        alt={item.name} 
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" 
+                      />
+                      <button 
+                        onClick={() => removeFromWishlist(item.id, item.name)}
+                        className="absolute top-4 right-4 p-3 bg-white/80 backdrop-blur-md text-gray-400 hover:text-rose-500 rounded-2xl transition-colors shadow-sm"
                       >
-                        <ShoppingCart size={18} />
-                        <span>Add to Cart</span>
+                        <Trash2 size={18} />
                       </button>
+                      {!item.inStock && (
+                        <div className="absolute inset-0 bg-white/40 backdrop-blur-[2px] flex items-center justify-center">
+                          <span className="px-6 py-2 bg-white text-gray-900 text-xs font-black uppercase tracking-widest rounded-full shadow-xl">Out of Stock</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="space-y-4">
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <h3 className="text-lg font-black text-gray-900 leading-tight">{item.name}</h3>
+                          <div className="flex items-center gap-2 mt-1">
+                            <span className="text-[10px] text-amber-500 font-black flex items-center gap-0.5">⭐ {item.rating}</span>
+                            <span className="text-[10px] text-gray-300 font-bold tracking-widest uppercase tracking-tighter">• {item.status}</span>
+                          </div>
+                        </div>
+                        <p className="text-xl font-black text-blue-600">${item.price.toFixed(2)}</p>
+                      </div>
+
                       <div className="flex gap-2">
                         <button
-                          onClick={() => removeFromWishlist(item.id, item.name)}
-                          className="flex-1 p-2.5 bg-white border border-gray-200 text-red-500 rounded-xl hover:bg-red-50 hover:border-red-200 transition-all shadow-sm"
-                          title="Remove"
+                          disabled={!item.inStock}
+                          onClick={() => moveToCart(item)}
+                          className={`flex-1 flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-xs font-black transition-all ${
+                            item.inStock 
+                              ? 'bg-blue-600 text-white hover:scale-[1.02] shadow-lg shadow-blue-100' 
+                              : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                          }`}
                         >
-                          <Trash2 size={18} className="mx-auto" />
+                          <ShoppingCart size={16} /> Add to Cart
                         </button>
                         <button
                           onClick={() => navigate(`/product/${item.id}`)}
-                          className="flex-1 p-2.5 bg-white border border-gray-200 text-gray-500 rounded-xl hover:bg-gray-50 transition-all shadow-sm"
-                          title="View details"
+                          className="p-3 bg-gray-50 text-gray-400 hover:text-gray-900 rounded-2xl transition-colors"
                         >
-                          <ExternalLink size={18} className="mx-auto" />
+                          <ArrowUpRight size={20} />
                         </button>
                       </div>
                     </div>
                   </div>
                 ))}
               </div>
-            </div>
 
-            <div className="flex flex-col sm:flex-row gap-4">
-              <button
-                className="flex-1 flex items-center justify-center gap-2 px-6 py-4 bg-gray-800 text-white rounded-2xl font-bold hover:bg-gray-900 transition-all shadow-lg shadow-gray-200"
-                onClick={() => {
-                  const available = wishlistItems.filter(i => i.inStock);
-                  if (available.length > 0) {
-                    toast.success(`Added ${available.length} items to cart!`);
-                    setWishlistItems(items => items.filter(i => !i.inStock));
-                  }
-                }}
-              >
-                <ShoppingCart size={20} />
-                <span>Move Available Items to Cart</span>
-              </button>
-              <button
-                onClick={() => {
-                  if (window.confirm("Clear all items?")) {
-                    setWishlistItems([]);
-                    toast.success("Wishlist cleared");
-                  }
-                }}
-                className="px-6 py-4 bg-white border border-gray-200 text-red-600 rounded-2xl font-bold hover:bg-red-50 transition-all"
-              >
-                Clear List
-              </button>
-            </div>
-          </div>
-
-          {/* Sidebar Stats */}
-          <div className="space-y-6">
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-              <h3 className="text-lg font-bold text-gray-800 mb-4">Summary</h3>
-              <div className="space-y-4">
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-gray-500">Total Items</span>
-                  <span className="font-bold text-gray-800">{wishlistItems.length}</span>
+              <div className="flex items-center justify-between p-8 bg-white rounded-[2.5rem] border border-gray-50 shadow-sm">
+                <div>
+                  <h4 className="text-lg font-black text-gray-900">Manage Wishlist</h4>
+                  <p className="text-xs text-gray-400 font-bold">Bulk actions for your saved items</p>
                 </div>
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-gray-500">Available</span>
-                  <span className="font-bold text-green-600">{wishlistItems.filter(i => i.inStock).length}</span>
-                </div>
-                <div className="border-t border-gray-50 pt-4 flex justify-between items-center">
-                  <span className="text-base font-bold text-gray-800">Total Value</span>
-                  <span className="text-xl font-black text-blue-600 font-mono">${totalValue.toFixed(2)}</span>
+                <div className="flex gap-3">
+                  <button 
+                    onClick={() => {
+                      const available = wishlistItems.filter(i => i.inStock);
+                      if (available.length > 0) {
+                        toast.success(`Moved ${available.length} items to cart!`);
+                        setWishlistItems(items => items.filter(i => !i.inStock));
+                      }
+                    }}
+                    className="px-6 py-3 bg-gray-900 text-white rounded-2xl text-xs font-black hover:bg-black transition-all"
+                  >
+                    Move All to Cart
+                  </button>
+                  <button 
+                    onClick={() => {
+                      if (window.confirm("Clear all items?")) {
+                        setWishlistItems([]);
+                        toast.success("Wishlist cleared");
+                      }
+                    }}
+                    className="px-6 py-3 bg-rose-50 text-rose-500 rounded-2xl text-xs font-black hover:bg-rose-100 transition-all"
+                  >
+                    Clear All
+                  </button>
                 </div>
               </div>
-              <button
-                onClick={() => navigate('/checkout')}
-                className="w-full mt-6 flex items-center justify-center gap-2 px-6 py-3.5 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100"
-              >
-                <span>Proceed to Buy</span>
-                <ArrowRight size={18} />
-              </button>
             </div>
 
-            <div className="bg-gradient-to-br from-indigo-600 to-blue-700 rounded-2xl p-6 text-white shadow-lg overflow-hidden relative group">
-              <div className="relative z-10">
-                <Heart className="mb-4 text-white/50 group-hover:scale-110 transition-transform" size={40} fill="currentColor" />
-                <h4 className="font-bold text-lg mb-2">Price Drop Alerts</h4>
-                <p className="text-blue-100 text-sm leading-relaxed mb-4">
-                  We will notify you immediately if any item in your wishlist goes on sale.
-                </p>
+            {/* Sidebar Summary */}
+            <div className="space-y-6">
+              <div className="bg-white p-8 rounded-[2.5rem] border border-gray-50 shadow-sm">
+                <h3 className="text-xl font-black text-gray-900 mb-6">Summary</h3>
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Total Items</span>
+                    <span className="text-sm font-black text-gray-900">{wishlistItems.length}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Available</span>
+                    <span className="text-sm font-black text-green-600">{wishlistItems.filter(i => i.inStock).length}</span>
+                  </div>
+                  <div className="h-px bg-gray-50 my-2"></div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs font-black text-gray-900 uppercase tracking-widest">Total Value</span>
+                    <span className="text-2xl font-black text-blue-600">${totalValue.toFixed(2)}</span>
+                  </div>
+                </div>
                 <button
-                  onClick={() => toast.success('Price drop alerts enabled')}
-                  className="text-xs font-bold uppercase tracking-widest bg-white/20 px-4 py-2 rounded-lg hover:bg-white/30 transition-all"
+                  onClick={() => navigate('/checkout')}
+                  className="w-full mt-8 py-4 bg-blue-600 text-white rounded-[2rem] font-black shadow-xl shadow-blue-100 hover:scale-105 transition-all flex items-center justify-center gap-2"
                 >
-                  Enable Alerts
+                  Buy Now <ArrowRight size={18} />
                 </button>
               </div>
-              <div className="absolute -bottom-8 -right-8 opacity-10 rotate-12 transition-transform group-hover:rotate-0">
-                <ShoppingCart size={140} />
+
+              <div className="bg-gradient-to-br from-blue-600 to-indigo-700 p-8 rounded-[2.5rem] text-white shadow-xl relative overflow-hidden group">
+                <div className="relative z-10">
+                  <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center mb-6 backdrop-blur-md">
+                    <Bell size={24} className="text-white" />
+                  </div>
+                  <h4 className="text-lg font-black mb-2">Price Drop Alerts</h4>
+                  <p className="text-blue-100 text-xs font-medium leading-relaxed mb-6">
+                    Get notified immediately when any item in your wishlist goes on sale.
+                  </p>
+                  <button
+                    onClick={() => toast.success('Price drop alerts enabled')}
+                    className="w-full py-3 bg-white/20 hover:bg-white/30 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all backdrop-blur-md"
+                  >
+                    Enable Alerts
+                  </button>
+                </div>
+                {/* Decorative element */}
+                <div className="absolute -bottom-8 -right-8 w-32 h-32 bg-white/10 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-1000"></div>
               </div>
             </div>
           </div>
-        </div>
-      ) : (
-        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-16 text-center">
-          <div className="w-24 h-24 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center mx-auto mb-8 animate-pulse">
-            <Heart size={48} />
+        ) : (
+          <div className="py-32 bg-white rounded-[3rem] border border-gray-100 text-center shadow-sm max-w-2xl mx-auto">
+            <div className="w-24 h-24 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mx-auto mb-8 animate-pulse shadow-inner shadow-rose-100">
+              <Heart size={40} fill="currentColor" />
+            </div>
+            <h2 className="text-3xl font-black text-gray-900 mb-3">Your wishlist is empty</h2>
+            <p className="text-gray-400 font-medium mb-10 text-lg px-8">
+              Save your favorite items to keep track of them and buy them later.
+            </p>
+            <button
+              onClick={() => navigate('/products')}
+              className="px-12 py-4 bg-blue-600 text-white rounded-[2rem] font-black shadow-xl shadow-blue-100 hover:scale-105 transition-all flex items-center gap-3 mx-auto"
+            >
+              Explore Products <ArrowRight size={20} />
+            </button>
           </div>
-          <h2 className="text-2xl font-bold text-gray-800 mb-3">Your wishlist is lonely</h2>
-          <p className="text-gray-600 max-w-sm mx-auto mb-8 text-lg">
-            Add items you love to your wishlist and we'll keep them safe for you until you're ready.
-          </p>
-          <button
-            onClick={() => navigate('/products')}
-            className="px-10 py-4 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-xl shadow-blue-100 flex items-center gap-2 mx-auto"
-          >
-            <span>Explore Products</span>
-            <ArrowRight size={20} />
-          </button>
-        </div>
-      )}
+        )}
+      </main>
     </div>
   );
 };

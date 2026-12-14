@@ -1,17 +1,17 @@
-﻿import React from 'react';
+import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  Home,
+  LayoutGrid,
   ShoppingBag,
   Heart,
   Settings,
   User,
   BarChart3,
-  FileText
+  LogOut,
+  Bell
 } from 'lucide-react';
 import PropTypes from 'prop-types';
 import { useAuth } from '../../context/useAuth';
-import UserPanel from '../dashboard/UserPanel';
 
 const DashboardLayout = ({ children }) => {
   const location = useLocation();
@@ -32,161 +32,98 @@ const DashboardLayout = ({ children }) => {
     }
   };
 
+  const menuItems = [
+    { name: 'Overview', path: '/dashboard', icon: <LayoutGrid size={20} /> },
+    { name: 'My Orders', path: '/dashboard/orders', icon: <ShoppingBag size={20} /> },
+    { name: 'Wishlist', path: '/dashboard/wishlist', icon: <Heart size={20} /> },
+    { name: 'Analytics', path: '/dashboard/analytics', icon: <BarChart3 size={20} /> },
+    { name: 'Profile', path: '/dashboard/profile', icon: <User size={20} /> },
+    { name: 'Settings', path: '/dashboard/settings', icon: <Settings size={20} /> },
+  ];
+
   return (
-    <div className="min-h-screen bg-gray-50 flex">
-      {/* Sidebar - Hidden on mobile, visible on desktop */}
-      <aside className="hidden lg:block w-70 bg-white shadow-lg border-r relative z-20">
-        <div className="p-6 border-b">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold">MP</span>
+    <div className="min-h-screen bg-[#F9FAFB] flex font-sans">
+      {/* Modern Sidebar */}
+      <aside className="hidden lg:flex w-72 bg-white border-r border-gray-100 flex-col sticky top-0 h-screen z-40">
+        <div className="p-8">
+          <Link to="/" className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-200">
+              <LayoutGrid className="text-white" size={22} />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-gray-800">Dashboard</h2>
-              <p className="text-gray-500 text-sm mt-1">MarketPlace Panel</p>
+              <span className="font-black text-lg text-gray-900 leading-none block">MarketLink</span>
+              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Buyer Portal</span>
             </div>
-          </div>
+          </Link>
         </div>
 
-        <nav className="p-4 space-y-1">
-          <Link
-            to="/dashboard"
-            className={`
-              flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200
-              ${isActive('/dashboard')
-                ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 translate-x-1'
-                : 'text-gray-700 hover:bg-blue-50 hover:text-blue-600'
-              }
-            `}
-          >
-            <Home size={20} />
-            <span className="font-medium">Overview</span>
-          </Link>
-
-          <Link
-            to="/dashboard/analytics"
-            className={`
-              flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200
-              ${isActive('/dashboard/analytics')
-                ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 translate-x-1'
-                : 'text-gray-700 hover:bg-blue-50 hover:text-blue-600'
-              }
-            `}
-          >
-            <BarChart3 size={20} />
-            <span className="font-medium">Analytics</span>
-          </Link>
-
-          <Link
-            to="/dashboard/reports"
-            className={`
-              flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200
-              ${isActive('/dashboard/reports')
-                ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 translate-x-1'
-                : 'text-gray-700 hover:bg-blue-50 hover:text-blue-600'
-              }
-            `}
-          >
-            <FileText size={20} />
-            <span className="font-medium">Reports</span>
-          </Link>
-
-          <Link
-            to="/dashboard/orders"
-            className={`
-              flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200
-              ${isActive('/dashboard/orders')
-                ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 translate-x-1'
-                : 'text-gray-700 hover:bg-blue-50 hover:text-blue-600'
-              }
-            `}
-          >
-            <ShoppingBag size={20} />
-            <span className="font-medium">My Orders</span>
-          </Link>
-
-          <Link
-            to="/dashboard/wishlist"
-            className={`
-              flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200
-              ${isActive('/dashboard/wishlist')
-                ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 translate-x-1'
-                : 'text-gray-700 hover:bg-blue-50 hover:text-blue-600'
-              }
-            `}
-          >
-            <Heart size={20} />
-            <span className="font-medium">Wishlist</span>
-          </Link>
-
-          <div className="pt-4 pb-2">
-            <p className="px-4 text-xs font-bold text-gray-400 uppercase tracking-widest">Account</p>
-          </div>
-
-          <Link
-            to="/dashboard/profile"
-            className={`
-              flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200
-              ${isActive('/dashboard/profile')
-                ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 translate-x-1'
-                : 'text-gray-700 hover:bg-blue-50 hover:text-blue-600'
-              }
-            `}
-          >
-            <User size={20} />
-            <span className="font-medium">My Profile</span>
-          </Link>
-
-          <Link
-            to="/dashboard/settings"
-            className={`
-              flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200
-              ${isActive('/dashboard/settings')
-                ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 translate-x-1'
-                : 'text-gray-700 hover:bg-blue-50 hover:text-blue-600'
-              }
-            `}
-          >
-            <Settings size={20} />
-            <span className="font-medium">Settings</span>
-          </Link>
+        <nav className="flex-1 px-6 py-4 space-y-2">
+          {menuItems.map((item) => (
+            <Link
+              key={item.name}
+              to={item.path}
+              className={`flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all duration-300 font-bold text-sm ${
+                isActive(item.path)
+                  ? 'bg-blue-50 text-blue-600'
+                  : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'
+              }`}
+            >
+              <span className={isActive(item.path) ? 'text-blue-600' : 'text-gray-400'}>
+                {item.icon}
+              </span>
+              {item.name}
+            </Link>
+          ))}
         </nav>
 
-        {/* Sidebar Footer */}
-        <div className="absolute bottom-6 left-6 right-6">
-          <div className="bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl p-4 text-white shadow-lg">
-            <p className="text-xs font-bold uppercase tracking-wider mb-1 opacity-80">MarketPlace Pro</p>
-            <p className="text-sm">Enjoy premium features and support.</p>
+        {/* Sidebar Profile & Logout */}
+        <div className="p-8 mt-auto border-t border-gray-50">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl overflow-hidden border-2 border-gray-100 shadow-sm">
+              <img
+                src={user?.avatar || `https://ui-avatars.com/api/?name=${user?.name || 'U'}&background=6366f1&color=fff`}
+                alt="Profile"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-black text-gray-900 leading-tight truncate">{user?.name || 'Elena Rostova'}</p>
+              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">Verified Buyer</p>
+            </div>
+            <button 
+              onClick={handleLogout}
+              className="p-2 text-gray-300 hover:text-red-500 transition-colors"
+              title="Sign Out"
+            >
+              <LogOut size={18} />
+            </button>
           </div>
         </div>
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Top Navigation Bar - PERSISTENT across all dashboard pages */}
-        <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8 relative z-10 shadow-sm">
-          <div className="lg:hidden flex items-center gap-2">
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Mobile Header */}
+        <header className="lg:hidden h-16 bg-white border-b border-gray-100 flex items-center justify-between px-6">
+          <Link to="/" className="flex items-center gap-2">
             <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-sm">MP</span>
+              <LayoutGrid className="text-white" size={18} />
             </div>
-            <h2 className="font-bold text-gray-800">MarketPlace</h2>
-          </div>
-          <div className="hidden lg:block">
-            <h2 className="text-sm font-medium text-gray-500 uppercase tracking-wider">
-              {location.pathname.replace('/dashboard', '').replace('/', '') || 'Overview'}
-            </h2>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <UserPanel
-              user={user}
-              onLogout={handleLogout}
-              notifications={3}
+            <span className="font-black text-gray-900">MarketLink</span>
+          </Link>
+          <div className="flex items-center gap-3">
+            <button className="p-2 text-gray-400">
+              <Bell size={20} />
+            </button>
+            <img 
+              src={user?.avatar || `https://ui-avatars.com/api/?name=${user?.name || 'U'}&background=6366f1&color=fff`} 
+              alt="Profile" 
+              className="w-8 h-8 rounded-full border border-gray-100"
             />
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto bg-gray-50/50">
+        <main className="flex-1 overflow-y-auto">
           {children}
         </main>
       </div>
